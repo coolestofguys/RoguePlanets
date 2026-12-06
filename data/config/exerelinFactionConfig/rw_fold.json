@@ -1,0 +1,9 @@
+{
+	"playableFaction":false,
+	"startingFaction":false,
+	"disableDiplomacy":true,
+	"allowAgentActions":false,
+	"allowPrisonerActions":false,
+	"noHomeworld":true,
+	"showIntelEvenIfDead":false
+}

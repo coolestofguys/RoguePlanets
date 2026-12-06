@@ -39,7 +39,8 @@ import org.apache.log4j.Logger;
  *  - It can't be sold: if it turns up in a market's cargo it goes straight back into the fleet.
  *  - If it is destroyed it is always recoverable in that fight. If it is lost anyway, then after later battles the
  *    player takes part in there is a chance its wreck drifts to where the player is, and it can be claimed again.
- *  - If it is put in storage it rejoins the fleet on its own after a month or so.
+ *  - If it is put in storage it stays there (author's call, 6 Dec: it used to rejoin the fleet on its own after a month or
+ *    so). The story waits until the player takes it back out.
  */
 public class AfterlightCaptainScript extends BaseCampaignEventListener implements EveryFrameScript {
 
@@ -64,8 +65,6 @@ public class AfterlightCaptainScript extends BaseCampaignEventListener implement
 
     /** Chance after a battle the player is in (while the ship is lost) that the wreck drifts to the player. */
     public static final float WRECK_CHANCE = 0.20f;
-    public static final float STORAGE_MIN_DAYS = 30f;
-    public static final float STORAGE_EXTRA_DAYS = 15f;
 
     private static final String K_STORE_STAMP = "$afterlight_storeStamp";
     private static final String K_STORE_WAIT = "$afterlight_storeWait";
@@ -327,17 +326,10 @@ public class AfterlightCaptainScript extends BaseCampaignEventListener implement
         roguePlanets.story.Stage16.keepEndingEffects(ship);
     }
 
+    /** In storage: it stays there until the player takes it out. Nothing in the story moves on meanwhile. */
     private void handleStored(MemoryAPI mem, CargoAPI cargo, FleetMemberAPI stored, CampaignFleetAPI player) {
-        long now = Global.getSector().getClock().getTimestamp();
-        if (!mem.contains(K_STORE_STAMP)) {
-            mem.set(K_STORE_STAMP, now);
-            mem.set(K_STORE_WAIT, STORAGE_MIN_DAYS + random.nextFloat() * STORAGE_EXTRA_DAYS);
-            return;
-        }
-        float elapsed = Global.getSector().getClock().getElapsedDaysSince(mem.getLong(K_STORE_STAMP));
-        if (elapsed < mem.getFloat(K_STORE_WAIT)) return;
-        cargo.getMothballedShips().removeFleetMember(stored);
-        returnToFleet(mem, stored, player);
+        mem.unset(K_STORE_STAMP); // left over from when it used to come back on its own
+        mem.unset(K_STORE_WAIT);
     }
 
     private void returnToFleet(MemoryAPI mem, FleetMemberAPI ship, CampaignFleetAPI player) {

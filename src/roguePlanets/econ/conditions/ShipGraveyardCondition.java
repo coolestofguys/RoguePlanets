@@ -103,10 +103,18 @@ public class ShipGraveyardCondition extends BaseMarketConditionPlugin {
         return SynergyTooltip.isFunctional(market, Industries.MINING);
     }
 
+    /** In Survival Mode every hull takes this many times the wrecks (author's call, 6 Dec): recovered hulls are much scarcer there. */
+    public static final float SURVIVAL_COST_MULT = 2.5f;
+
+    /** A cost in points, raised in Survival Mode. */
+    public static int scaled(int cost) {
+        return roguePlanets.SurvivalScaling.on() ? Math.round(cost * SURVIVAL_COST_MULT) : cost;
+    }
+
     public static int costPerHull(MarketAPI market) {
-        if (hasOrbitalWorks(market)) return ORBITAL_COST;
-        if (hasHeavyIndustry(market)) return HEAVY_COST;
-        return BASE_COST;
+        if (hasOrbitalWorks(market)) return scaled(ORBITAL_COST);
+        if (hasHeavyIndustry(market)) return scaled(HEAVY_COST);
+        return scaled(BASE_COST);
     }
 
     public static int dmodsMin(MarketAPI market) {
@@ -281,7 +289,8 @@ public class ShipGraveyardCondition extends BaseMarketConditionPlugin {
             SynergyTooltip.note(tooltip,
                 "Every hostile ship destroyed in a battle you fight in this system adds its deployment points to the pile. "
                 + "At the turn of each month, the oldest wrecks that add up to the cost of a hull are broken down together: one hull from among them goes into storage and the rest is used up. "
-                + "Refining brings the D-mods down to 1 to 3, Heavy Industry lowers the price to 400 points, and Orbital Works lowers it to 300. "
+                + "Refining brings the D-mods down to 1 to 3, Heavy Industry lowers the price to " + scaled(HEAVY_COST)
+                + " points, and Orbital Works lowers it to " + scaled(ORBITAL_COST) + ". "
                 + "Mining makes the colony pick twice and keep the wreck with the higher DP. When the pile is full, the smallest wrecks are forgotten first.");
         } else {
             SynergyTooltip.uncolonized(tooltip, "Potential",

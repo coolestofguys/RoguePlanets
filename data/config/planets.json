@@ -46,7 +46,7 @@
 		"isGasGiant": true,
 		"tilt": 18,
 		"pitch": 0,
-		"rotation": 14,
+		"rotation": 5, # slowed from 14 (6 Dec)
 		"scale": 1.0,
 		"planetColor": [255, 255, 255, 255],
 		"texture": "graphics/planets/hydrocarbon_giant.jpg",
@@ -115,6 +115,9 @@
 		"atmosphereThicknessMin":20,
 		"atmosphereColor":[255,130,60,70],
 		"texture":"graphics/planets/chthonian_planet.jpg",
+		"glowTexture":"graphics/planets/chthonian_glow.png", # the magma seas glow on the night side
+		"glowColor":[255,255,255,255],
+		"useReverseLightForGlow":true,
 		"icon":"graphics/warroom/icon_planet.png",
 		"iconColor":[150,120,105,255],
 		"isStar":false,
@@ -165,6 +168,52 @@
 		"lightPosition":[12,-2,-3],
 	},
 
+	# Tar World: a toxic world whose surface has pooled into slow seas of bitumen and cracked asphalt highlands.
+	# Not spawned by normal generation: RoguePlanetsModPlugin.generateNewPlanetTypes() converts a few toxic worlds.
+	"tar_world":{
+		"name":"Tar",
+		"tags":["codex_unlockable"], # codex entry stays locked until the player finds one
+		"descriptionId":"tar_world", # row in data/strings/descriptions.csv
+		"tilt":12,
+		"pitch":0,
+		"rotation":2, # degrees/second: slow, like everything here
+		"planetColor":[255,255,255,255],
+		"atmosphereThickness":0.2, # rust-brown hydrocarbon smog
+		"atmosphereThicknessMin":20,
+		"atmosphereColor":[200,120,70,130],
+		"texture":"graphics/planets/tar_planet.jpg",
+		"icon":"graphics/warroom/icon_planet.png",
+		"iconColor":[150,110,80,255],
+		"isStar":false,
+		"lightPosition":[6,-1,8],
+	},
+
+	# Tempest World: a rocky world wrapped in permanent storms. Fast cloud layer, storm glow on the night side,
+	# and live lightning drawn by roguePlanets.TempestLightningPlugin. Made by converting worlds with Extreme Weather.
+	"tempest_world":{
+		"name":"Tempest",
+		"tags":["codex_unlockable"], # codex entry stays locked until the player finds one
+		"descriptionId":"tempest_world", # row in data/strings/descriptions.csv
+		"tilt":10,
+		"pitch":0,
+		"rotation":-2, # degrees/second: the ground turns slowly...
+		"planetColor":[255,255,255,255],
+		"atmosphereThickness":0.22,
+		"atmosphereThicknessMin":30,
+		"atmosphereColor":[140,175,240,150],
+		"texture":"graphics/planets/tempest_planet.jpg",
+		"icon":"graphics/warroom/icon_planet.png",
+		"iconColor":[175,190,220,255],
+		"isStar":false,
+		"lightPosition":[4,-1,8],
+		"cloudTexture":"graphics/planets/tempest_clouds.png",
+		"cloudColor":[240,245,255,240],
+		"cloudRotation":-9, # ...while the storms race around it
+		"glowTexture":"graphics/planets/tempest_glow.png", # storm cells glowing on the night side
+		"glowColor":[200,215,255,255],
+		"useReverseLightForGlow":true,
+	},
+
 	# Sundered World: a barren world torn apart, ringed by its own tumbling crust fragments.
 	# Not spawned by normal generation: RoguePlanetsModPlugin.generateSunderedWorlds() converts a few barren worlds.
 	"sundered":{
@@ -186,6 +235,26 @@
 		"glowTexture":"graphics/planets/sundered_planet_glow.png", # rifts and torn basins glow on the night side
 		"glowColor":[255,255,255,255],
 		"useReverseLightForGlow":false,
+	},
+
+	# Planetesimal: a leftover building block of its system, smaller than any world in the game (radius 18-28).
+	# Placed in asteroid belts at new-game generation, 0-5 per sector. No air, no deposits, low gravity.
+	"planetesimal":{
+		"name":"Planetesimal",
+		"tags":["codex_unlockable"], # codex entry stays locked until the player finds one
+		"descriptionId":"planetesimal", # row in data/strings/descriptions.csv
+		"tilt":12,
+		"pitch":0,
+		"rotation":9, # small bodies spin fast
+		"planetColor":[255,255,255,255],
+		"atmosphereThickness":0,
+		"atmosphereThicknessMin":0,
+		"atmosphereColor":[0,0,0,0],
+		"texture":"graphics/planets/planetesimal.jpg",
+		"icon":"graphics/warroom/icon_planet.png",
+		"iconColor":[140,130,120,255],
+		"isStar":false,
+		"lightPosition":[4,-1,8],
 	},
 
 	# Violet Dwarf: the vanilla White Dwarf look tinted violet. To change the tint, edit the color numbers below.

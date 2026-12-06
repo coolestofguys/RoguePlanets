@@ -194,6 +194,7 @@ public class ForgottenVaultWorldCondition extends BaseMarketConditionPlugin {
 
         float decayMult = Math.max(0.20f, 1.0f - (progress * 0.85f));
         float currentShipChance = SHIP_HULL_CHANCE * Math.max(0f, 1.0f - (progress * 1.15f));
+        currentShipChance *= roguePlanets.SurvivalScaling.shipRecoverFraction(); // Survival Mode: as scarce as recovered wrecks (1 otherwise)
 
         Random random = new Random();
         boolean isVast = market.hasCondition(Conditions.RUINS_VAST) || market.hasCondition("ruins_vast");
@@ -404,10 +405,12 @@ public class ForgottenVaultWorldCondition extends BaseMarketConditionPlugin {
                                                Map<String, List<String>> hullPool, List<String> legalPackages) {
         CargoAPI drop = Global.getFactory().createCargo(true);
 
-        int metals = Math.round((60 + random.nextInt(isVast ? 120 : 60)) * decayMult);
-        int supplies = Math.round((20 + random.nextInt(isVast ? 40 : 25)) * decayMult);
-        int fuel = Math.round((20 + random.nextInt(isVast ? 40 : 25)) * decayMult);
-        int machinery = Math.round((2 + random.nextInt(isVast ? 6 : 4)) * decayMult);
+        // Survival Mode: every kind of find is cut to the same share as the game's own salvage (all 1 in a normal game)
+        float commodityMult = roguePlanets.SurvivalScaling.commodityDropFraction();
+        int metals = Math.round((60 + random.nextInt(isVast ? 120 : 60)) * decayMult * commodityMult);
+        int supplies = Math.round((20 + random.nextInt(isVast ? 40 : 25)) * decayMult * commodityMult);
+        int fuel = Math.round((20 + random.nextInt(isVast ? 40 : 25)) * decayMult * commodityMult);
+        int machinery = Math.round((2 + random.nextInt(isVast ? 6 : 4)) * decayMult * commodityMult);
 
         if (metals > 0) drop.addCommodity(Commodities.METALS, metals);
         if (supplies > 0) drop.addCommodity(Commodities.SUPPLIES, supplies);
@@ -415,7 +418,7 @@ public class ForgottenVaultWorldCondition extends BaseMarketConditionPlugin {
         if (machinery > 0) drop.addCommodity(Commodities.HEAVY_MACHINERY, machinery);
 
         if ((isVast || random.nextFloat() < 0.60f) && decayMult > 0.20f) {
-            int rare = Math.round((10 + random.nextInt(isVast ? 35 : 20)) * decayMult);
+            int rare = Math.round((10 + random.nextInt(isVast ? 35 : 20)) * decayMult * commodityMult);
             if (rare > 0) drop.addCommodity(Commodities.RARE_METALS, rare);
         }
 
@@ -423,11 +426,12 @@ public class ForgottenVaultWorldCondition extends BaseMarketConditionPlugin {
             int weaponCount = 1 + random.nextInt(isVast ? 3 : 2);
             for (int i = 0; i < weaponCount; i++) {
                 String weaponId = legalWeapons.get(random.nextInt(legalWeapons.size()));
+                if (random.nextFloat() >= roguePlanets.SurvivalScaling.weaponDropFraction()) continue;
                 drop.addWeapons(weaponId, 1);
             }
         }
 
-        float bpChance = (isVast ? 0.70f : 0.50f) * decayMult;
+        float bpChance = (isVast ? 0.70f : 0.50f) * decayMult * roguePlanets.SurvivalScaling.specialItemDropFraction();
         if (random.nextFloat() < bpChance) {
             if (!legalPackages.isEmpty() && random.nextFloat() < 0.30f) {
                 String pkg = legalPackages.get(random.nextInt(legalPackages.size()));
@@ -438,7 +442,7 @@ public class ForgottenVaultWorldCondition extends BaseMarketConditionPlugin {
             }
         }
 
-        if (decayMult > 0.35f) {
+        if (decayMult > 0.35f && random.nextFloat() < roguePlanets.SurvivalScaling.aiCoreDropFraction()) {
             float coreRoll = random.nextFloat();
             if (isVast) {
                 if (coreRoll < 0.15f) drop.addCommodity(Commodities.ALPHA_CORE, 1);

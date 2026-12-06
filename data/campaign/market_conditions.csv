@@ -30,3 +30,5 @@ ship_graveyard,Ship Graveyard,roguePlanets.econ.conditions.ShipGraveyardConditio
 pilgrim_world,Pilgrim World,roguePlanets.econ.conditions.PilgrimWorldCondition,FALSE,TRUE,FALSE,280,graphics/icons/markets/pilgrim_world.png,"show_in_codex, codex_unlockable"
 trash_king,Trash King,roguePlanets.econ.conditions.TrashKingCondition,FALSE,TRUE,FALSE,285,graphics/icons/markets/trash_king.png,"show_in_codex, codex_unlockable"
 ice_locked_seas,Ice-Locked Seas,roguePlanets.econ.conditions.IceLockedSeasCondition,FALSE,TRUE,FALSE,32,graphics/icons/markets/ice_locked_seas.png,"show_in_codex, codex_unlockable"
+protoplanetary_disk,Protoplanetary Disk,roguePlanets.econ.conditions.ProtoplanetaryDiskCondition,FALSE,TRUE,FALSE,34,graphics/icons/markets/protoplanetary_disk.png,"show_in_codex, codex_unlockable"
+ember_fall,Ember Fall,roguePlanets.econ.conditions.EmberFallCondition,FALSE,TRUE,FALSE,200,graphics/icons/markets/ember_fall.png,"show_in_codex, codex_unlockable"

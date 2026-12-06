@@ -104,6 +104,7 @@ public class AfterlightStoryScript extends BaseCampaignEventListener implements 
         CopyWreck.tick();
         if (AfterlightStory.getStage() >= 12) StageEvents.checkFortress();
         if (AfterlightStory.getStage() >= 10 && VisitorsEvent.returnDue()) VisitorsEvent.spawnReturn();
+        if (IlseCrossover.tick()) return; // Ellis asks about the drugs handed to Ilse (Red Well crossover)
 
         // Stage 15a: Ellis talks to the player before the final choice. The stage counter stays at 15.
         if (Stage15a.ready() && Stage15a.begin()) return;

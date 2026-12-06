@@ -18,7 +18,7 @@ Six new planet types turn up across the frontier. A few other worlds exist only 
 
 | | | |
 |:---:|:---:|:---:|
-| <img src="media/nocturnal.gif" width="240"><br>**Nocturnal**<br><sub>Dark rogue worlds drifting at the cold edges of empty systems.</sub> | <img src="media/halite.gif" width="240"><br>**Halite**<br><sub>The salt-crusted bed of a vanished ocean. Nothing grows here.</sub> | <img src="media/chthonian.gif" width="240"><br>**Chthonian**<br><sub>The bare metal core of a gas giant its star stripped away. Crushing gravity, rich ore.</sub> |
+| <img src="media/nocturnal.gif" width="240"><br>**Nocturnal**<br><sub>Dark rogue worlds drifting at the cold edges of empty systems.</sub> | <img src="media/halite.gif" width="240"><br>**Halite**<br><sub>The salt-crusted bed of a vanished ocean. Nothing grows here.</sub> | <img src="media/tar_world.gif" width="240"><br>**Tar**<br><sub>Slow seas of bitumen under a toxic sky. Nothing lives here, but the pitch itself is wealth.</sub> |
 | <img src="media/subbrown_dwarf.gif" width="240"><br>**Sub-Brown Dwarf**<br><sub>A super-Jupiter that never quite became a star, glowing magenta from its own heat.</sub> | <img src="media/snowball.gif" width="240"><br>**Snowball**<br><sub>An ocean world frozen pole to pole. The sea is still down there.</sub> | <img src="media/sundered.gif" width="240"><br>**Sundered**<br><sub>A world broken apart, circled by its own tumbling crust and a field of salvage.</sub> |
 
 ## Market conditions

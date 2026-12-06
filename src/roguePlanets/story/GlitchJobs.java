@@ -111,7 +111,15 @@ public class GlitchJobs {
 
     private static boolean storyAllows() {
         return AfterlightStory.isClaimed() && !roguePlanets.AfterlightCaptainScript.captainGone()
-            && !Stage16.done(); // no new glitched jobs once any ending has been chosen (one already accepted can still be finished)
+            && !Stage16.done() // no new glitched jobs once any ending has been chosen (one already accepted can still be finished)
+            && afterlightInFleet(); // and none while the Afterlight is out of the fleet (author's call 6 Dec): they wait for the ship
+    }
+
+    /** True only while the Afterlight itself is in the player's fleet (not in storage, handed over, lost or sold). */
+    private static boolean afterlightInFleet() {
+        com.fs.starfarer.api.campaign.CampaignFleetAPI p = Global.getSector().getPlayerFleet();
+        Object m = Global.getSector().getMemoryWithoutUpdate().get(roguePlanets.AfterlightCaptainScript.KEY_MEMBER_OBJ);
+        return m != null && p != null && p.getFleetData().getMembersListCopy().contains(m);
     }
 
     private static boolean inCooldown() {

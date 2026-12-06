@@ -1,0 +1,6 @@
+{
+	# The dust disk around a Protoplanetary Disk world: a ring system that also slows fleets crossing it.
+	"rp_protodisk":{
+		"plugin":"roguePlanets.ProtoDiskTerrainPlugin",
+	},
+}

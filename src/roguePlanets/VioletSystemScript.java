@@ -243,7 +243,7 @@ public class VioletSystemScript implements EveryFrameScript {
             log.error("Violet Dwarf: could not create Remnant ghost fleet.");
             return;
         }
-        f.setName("Unlisted Remnant Contact");
+        f.setName("Unlisted Contact"); // the game puts the faction name in front: shown as "Remnant Unlisted Contact"
         MemoryAPI fm = f.getMemoryWithoutUpdate();
         fm.set(MemFlags.MEMORY_KEY_MAKE_NON_HOSTILE, true);
         fm.set(MemFlags.MEMORY_KEY_NO_REP_IMPACT, true);
@@ -473,7 +473,7 @@ public class VioletSystemScript implements EveryFrameScript {
             log.error("Violet Dwarf: could not create phantom pirate fleet.");
             return;
         }
-        f.setName("Pirate Armada");
+        f.setName("Armada"); // the game puts the faction name in front: shown as "Pirate Armada"
         MemoryAPI fm = f.getMemoryWithoutUpdate();
         fm.set(VioletSystemContent.PHANTOM_FLAG, true);
         fm.set(MemFlags.MEMORY_KEY_PIRATE, true);

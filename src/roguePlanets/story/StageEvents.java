@@ -71,8 +71,9 @@ public class StageEvents {
             case 4: return AfterlightStory.getDestroyedDp() >= 300f
                         && AfterlightStory.getPlayerColonyCount() >= 1;
             case 5: return AfterlightStory.getDestroyedDp() >= 300f && battleQuestionReady();
-            case 7: return AfterlightStory.getPlayerCredits() >= 500000f && !clerkArmed();
-            case 6: return AfterlightStory.getPlayerFleetSize() >= 10 && !VisitorsEvent.isActive() && VisitorsEvent.retryReady();
+            // Survival Mode (author's call, 6 Dec): credits and hulls are scarcer, so these two gates are lower there
+            case 7: return AfterlightStory.getPlayerCredits() >= (roguePlanets.SurvivalScaling.on() ? 250000f : 500000f) && !clerkArmed();
+            case 6: return AfterlightStory.getPlayerFleetSize() >= (roguePlanets.SurvivalScaling.on() ? 6 : 10) && !VisitorsEvent.isActive() && VisitorsEvent.retryReady();
             case 8: return !CopyWreck.isActive();
             case 9: return AfterlightStory.hasFreshLoss();
             case 11: return !recognitionArmed();

@@ -36,6 +36,10 @@ public class RoguePlanetsModPlugin extends BaseModPlugin {
 
     private static final Logger log = Global.getLogger(RoguePlanetsModPlugin.class);
 
+    /** The game makes one instance of this plugin; story code reaches the condition rules through it. */
+    private static RoguePlanetsModPlugin INSTANCE;
+    public RoguePlanetsModPlugin() { INSTANCE = this; }
+
     // ==========================================
     // 1. ROGUE PLANETS TUNABLES & DATA
     // ==========================================
@@ -45,25 +49,25 @@ public class RoguePlanetsModPlugin extends BaseModPlugin {
     private static final float RESOURCE_CHANCE = 0.5f;
     private static final float HABITABLE_CHANCE = 0.5f;
     private static final float TECTONIC_CHANCE = 0.5f;
-    private static final float MILD_CLIMATE_CHANCE = 0.5f;
     private static final String ROGUE_PLANET_TYPE = "nocturnal";
     private static final float MIN_GAP = 1200f;
     private static final float MAX_GAP = 2500f;
 
     private static final String COND_DARKNESS = "dark";
-    private static final String COND_MILD_CLIMATE = "mild_climate";
+    private static final String COND_COLD = "cold";
     private static final String COND_HABITABLE = "habitable";
     private static final String COND_EXTREME_TECTONICS = "extreme_tectonic_activity";
     private static final String COND_POOR_FARMLAND = "farmland_poor";
 
-    // Each resource has a RESOURCE_CHANCE (50%) chance to appear, then an even pick of tier.
-    // Ore and rare ore: -1 to +3 (10% each overall). Organics and volatiles: -1 to +2 (12.5% each overall).
+    // Each resource has a RESOURCE_CHANCE (50%) chance to appear, then an even pick of tier. The highest tier of each
+    // (Ultrarich, Plentiful) is never rolled (author's call, 6 Dec).
+    // Ore and rare ore: -1 to +2 (12.5% each overall). Organics and volatiles: -1 to +1 (about 16.7% each overall).
     // Farmland is not rolled here: Habitable Nocturnal worlds always get Poor Farmland, others never do.
     private static final String[][] ROGUE_RESOURCES = {
-        {"ore_sparse", "ore_moderate", "ore_abundant", "ore_rich", "ore_ultrarich"},
-        {"rare_ore_sparse", "rare_ore_moderate", "rare_ore_abundant", "rare_ore_rich", "rare_ore_ultrarich"},
-        {"organics_trace", "organics_common", "organics_abundant", "organics_plentiful"},
-        {"volatiles_trace", "volatiles_diffuse", "volatiles_abundant", "volatiles_plentiful"}
+        {"ore_sparse", "ore_moderate", "ore_abundant", "ore_rich"},
+        {"rare_ore_sparse", "rare_ore_moderate", "rare_ore_abundant", "rare_ore_rich"},
+        {"organics_trace", "organics_common", "organics_abundant"},
+        {"volatiles_trace", "volatiles_diffuse", "volatiles_abundant"}
     };
 
     private static final String[] ROGUE_NAMES = {
@@ -103,6 +107,7 @@ public class RoguePlanetsModPlugin extends BaseModPlugin {
     public static final String VIOLET_STARS_FLAG = "$violet_dwarf_system_generated";
 
     public static final String[] ALL_CUSTOM_CONDITIONS = {
+        "protoplanetary_disk",
         "fragile_biosphere",
         "supercritical_crust",
         "degenerate_volatiles",
@@ -132,7 +137,8 @@ public class RoguePlanetsModPlugin extends BaseModPlugin {
         "resonant_signal_trap",
         "ship_graveyard",
         "pilgrim_world",
-        "trash_king"
+        "trash_king",
+        "ember_fall"
     };
 
     // ==========================================
@@ -223,6 +229,9 @@ public class RoguePlanetsModPlugin extends BaseModPlugin {
             Global.getSector().addTransientScript(graveyard);
             Global.getSector().addTransientListener(graveyard);
         }
+        if (Global.getSector() != null && !Global.getSector().hasScript(EmberFallScript.class)) {
+            Global.getSector().addTransientScript(new EmberFallScript());
+        }
         if (Global.getSector() != null && !Global.getSector().hasScript(AdditiveReactorScript.class)) {
             Global.getSector().addTransientScript(new AdditiveReactorScript());
         }
@@ -243,6 +252,16 @@ public class RoguePlanetsModPlugin extends BaseModPlugin {
             roguePlanets.story.GlitchJobs.register();
             roguePlanets.story.Strangeness.register();
         }
+        // "The First" (Pathfinder storyline): its own transient script and survey listener, separate from the Afterlight's
+        if (Global.getSector() != null && !Global.getSector().hasScript(roguePlanets.first.FirstStoryScript.class)) {
+            roguePlanets.first.FirstStoryScript first = new roguePlanets.first.FirstStoryScript();
+            Global.getSector().addTransientScript(first);
+            Global.getSector().getListenerManager().addListener(first, true);
+        }
+        // "The Red Well" (the Handler storyline): its own transient script, separate from the other two storylines
+        if (Global.getSector() != null && !Global.getSector().hasScript(roguePlanets.redwell.RwScript.class)) {
+            Global.getSector().addTransientScript(new roguePlanets.redwell.RwScript());
+        }
     }
 
     private void generateAllCustomContent() {
@@ -250,7 +269,9 @@ public class RoguePlanetsModPlugin extends BaseModPlugin {
         generateEdenWorlds();
         generateHadeanWorlds();
         generateSunderedWorlds();     // before the condition scatters (adds Meteor Impacts for Ship Graveyard)
-        generateNewPlanetTypes();     // Snowball / Halite / Chthonian / Sub-Brown Dwarf, 1-4 of each
+        generateNewPlanetTypes();     // Snowball / Halite / Chthonian / Sub-Brown Dwarf / Tar World, 0-5 of each
+        generateProtoplanetaryDisks(); // rare: young volcanic worlds still inside their dust disk
+        generatePlanetesimals(); // tiny leftover bodies in asteroid belts
         generateSupercriticalCrust();
         generateDegenerateVolatiles();
         generateGeothermalLeylines();
@@ -270,6 +291,7 @@ public class RoguePlanetsModPlugin extends BaseModPlugin {
         generateHollowedCalderaGarrisons();
         generateVacationParadiseResort();
         generateSmugglersHaven();
+        generateEmberFall();
         generateVolatileAdditiveReactor();
         generateColdSkyObservatory();
         generateGroundMissileDefense();
@@ -583,7 +605,7 @@ public class RoguePlanetsModPlugin extends BaseModPlugin {
 
         addRogueCondition(market, COND_DARKNESS);                                            // 100%
         if (rand.nextFloat() < TECTONIC_CHANCE) addRogueCondition(market, COND_EXTREME_TECTONICS); // 50%
-        if (rand.nextFloat() < MILD_CLIMATE_CHANCE) addRogueCondition(market, COND_MILD_CLIMATE);   // 50%
+        addRogueCondition(market, COND_COLD);                                                // 100% (author's call, 6 Dec: was a 50% Mild Climate)
         if (rand.nextFloat() < HABITABLE_CHANCE) {                                                  // 50%
             addRogueCondition(market, COND_HABITABLE);
             addRogueCondition(market, COND_POOR_FARMLAND); // habitable worlds always have Poor Farmland
@@ -945,6 +967,10 @@ public class RoguePlanetsModPlugin extends BaseModPlugin {
 
     private void scatterCondition(String conditionId, String label, String flag, long seedXor,
                                   boolean unclaimedOnly, SpawnRule rule, Consumer<MarketAPI> beforeAdd) {
+        if (collectedRules != null) { // only gathering the rules (see addRandomApplicableCondition)
+            collectedRules.put(conditionId, new Object[] {rule, beforeAdd});
+            return;
+        }
         SectorAPI sector = Global.getSector();
         if (sector == null || sector.getMemoryWithoutUpdate().contains(flag)) {
             return;
@@ -958,6 +984,7 @@ public class RoguePlanetsModPlugin extends BaseModPlugin {
 
             for (PlanetAPI planet : system.getPlanets()) {
                 if (planet.isStar()) continue;
+                if (PLANETESIMAL_TYPE.equals(planet.getTypeId())) continue; // too small for anything special
 
                 MarketAPI market = planet.getMarket();
                 if (market == null) continue;
@@ -977,6 +1004,80 @@ public class RoguePlanetsModPlugin extends BaseModPlugin {
 
         sector.getMemoryWithoutUpdate().set(flag, true);
         log.info("=== " + label + " generation complete. Placed on " + count + " worlds. ===");
+    }
+
+    /** While not null, scatterCondition() records each condition's rule here instead of placing anything. */
+    private java.util.Map<String, Object[]> collectedRules;
+
+    /** Conditions that mean people already live there, so they are never handed out as a reward for an empty world. */
+    private static final java.util.Set<String> NOT_A_REWARD = new java.util.HashSet<String>(java.util.Arrays.asList(
+        "clandestine_harvesting_syndicate", "smugglers_haven", "pilgrim_world", "vacation_paradise_resort"));
+
+    /**
+     * Story reward ("The First", truth ending): adds one random condition from this mod that this world could have
+     * rolled when the sector was made (its normal rule gives it a chance above zero). Returns the condition id, or null.
+     */
+    public static String addRandomApplicableCondition(PlanetAPI planet, Random random) {
+        if (INSTANCE == null || planet == null || planet.isStar() || planet.getMarket() == null) return null;
+        return INSTANCE.addApplicable(planet, random == null ? new Random() : random);
+    }
+
+    @SuppressWarnings("unchecked")
+    private String addApplicable(PlanetAPI planet, Random random) {
+        java.util.Map<String, Object[]> rules = new java.util.LinkedHashMap<String, Object[]>();
+        collectedRules = rules;
+        try {
+            generateSupercriticalCrust();
+            generateDegenerateVolatiles();
+            generateGeothermalLeylines();
+            generateDiamondCore();
+            generateAutomatedShipyards();
+            generateAntimatterAnomaly();
+            generateClandestineHarvestingSyndicate();
+            generateMegalithicOutcrops();
+            generateGeographicallyEfficientZoning();
+            generateRadiolyticCatalyst();
+            generateChronoSpatialDilation();
+            generateRapidGeomagneticInversion();
+            generateClosedLoopHydroponics();
+            generateSupercooledCryoSinks();
+            generateHollowedCalderaGarrisons();
+            generateVacationParadiseResort();
+            generateSmugglersHaven();
+            generateEmberFall();
+            generateVolatileAdditiveReactor();
+            generateColdSkyObservatory();
+            generateGroundMissileDefense();
+            generateResonantSignalTrap();
+            generateShipGraveyard();
+            generatePilgrimWorld();
+        } finally {
+            collectedRules = null;
+        }
+
+        MarketAPI market = planet.getMarket();
+        StarSystemAPI system = planet.getStarSystem();
+        String type = planet.getTypeId();
+        String lower = type == null ? "" : type.toLowerCase();
+        WeightedRandomPicker<String> picker = new WeightedRandomPicker<String>(random);
+        for (java.util.Map.Entry<String, Object[]> e : rules.entrySet()) {
+            String id = e.getKey();
+            if (NOT_A_REWARD.contains(id) || market.hasCondition(id)) continue;
+            float chance;
+            try {
+                chance = system == null ? 0f : ((SpawnRule) e.getValue()[0]).chance(system, planet, market, type, lower);
+            } catch (Throwable t) {
+                chance = 0f;
+            }
+            if (chance > 0f) picker.add(id, 1f);
+        }
+        if (picker.isEmpty()) return null;
+        String id = picker.pick();
+        Consumer<MarketAPI> beforeAdd = (Consumer<MarketAPI>) rules.get(id)[1];
+        if (beforeAdd != null) beforeAdd.accept(market);
+        addCustomCondition(market, id);
+        log.info("Story reward: " + id + " added to [" + planet.getName() + "]");
+        return id;
     }
 
     /** True for worlds nobody has colonized or claimed (condition-only markets or neutral-faction markets). */
@@ -1078,6 +1179,7 @@ public class RoguePlanetsModPlugin extends BaseModPlugin {
         scatterCondition("volatile_additive_reactor", "Volatile Additive Reactor", ADDITIVE_REACTOR_FLAG, 0xADD17L, false,
             (system, planet, market, type, lower) -> {
                 if (isGiantWorld(planet, type)) return 0f;
+                if ("tar_world".equals(type)) return 0.04f; // Tar Worlds: twice the usual chance
                 return (market.hasCondition(Conditions.NO_ATMOSPHERE) && !market.hasCondition(Conditions.THIN_ATMOSPHERE)) ? 0.02f : 0f;
             }, null);
     }
@@ -1176,6 +1278,7 @@ public class RoguePlanetsModPlugin extends BaseModPlugin {
         scatterCondition("resonant_signal_trap", "Resonant Signal Trap", SIGNAL_TRAP_FLAG, 0x516A17L, true,
             (system, planet, market, type, lower) -> {
                 if (planet.isStar() || isGiantWorld(planet, type)) return 0f;
+                if ("tempest_world".equals(type)) return 1f; // every Tempest World has one
                 return market.hasCondition(Conditions.DENSE_ATMOSPHERE) ? 0.15f : 0f;
             }, null);
     }
@@ -1210,7 +1313,7 @@ public class RoguePlanetsModPlugin extends BaseModPlugin {
                 seen[0]++;
                 return 0.20f;
             }, null);
-        log.info("Cold Sky Observatory: " + seen[0] + " eligible ice giants were rolled.");
+        if (collectedRules == null) log.info("Cold Sky Observatory: " + seen[0] + " eligible ice giants were rolled.");
     }
 
     private void generateDegenerateVolatiles() {
@@ -1289,7 +1392,10 @@ public class RoguePlanetsModPlugin extends BaseModPlugin {
 
     private void generateRadiolyticCatalyst() {
         scatterCondition("radiolytic_catalyst", "Radiolytic Catalyst", RADIOLYTIC_CATALYST_FLAG, 0x9A4C1L, true,
-            (system, planet, market, type, lower) -> market.hasCondition(Conditions.IRRADIATED) ? 0.03f : 0f, null);
+            (system, planet, market, type, lower) -> {
+                if ("tar_world".equals(type)) return 0.06f; // Tar Worlds: twice the usual chance
+                return market.hasCondition(Conditions.IRRADIATED) ? 0.03f : 0f;
+            }, null);
     }
 
     private void generateChronoSpatialDilation() {
@@ -1301,6 +1407,19 @@ public class RoguePlanetsModPlugin extends BaseModPlugin {
     private void generateRapidGeomagneticInversion() {
         scatterCondition("rapid_geomagnetic_inversion", "Rapid Geomagnetic Inversion", RAPID_GEOMAGNETIC_INVERSION_FLAG, 0x4B2C8FL, true,
             (system, planet, market, type, lower) -> isGiantWorld(planet, type) ? 0f : 0.02f, null);
+    }
+
+    public static final String EMBER_FALL_FLAG = "$rp_ember_fall_generated";
+
+    /** Ember Fall: rocky worlds only, more likely where the crust is already broken (tectonic or volcanic). */
+    private void generateEmberFall() {
+        scatterCondition("ember_fall", "Ember Fall", EMBER_FALL_FLAG, 0xE3BE7FL, true,
+            (system, planet, market, type, lower) -> {
+                if (isGiantWorld(planet, type)) return 0f;
+                if (market.hasCondition(Conditions.TECTONIC_ACTIVITY) || market.hasCondition(Conditions.EXTREME_TECTONIC_ACTIVITY)
+                        || lower.contains("lava") || lower.contains("volcanic")) return 0.04f;
+                return 0.015f;
+            }, null);
     }
 
     private void generateClosedLoopHydroponics() {
@@ -1803,7 +1922,7 @@ public class RoguePlanetsModPlugin extends BaseModPlugin {
     }
 
     // ==========================================
-    // NEW PLANET TYPES: Snowball, Halite, Chthonian, Sub-Brown Dwarf
+    // NEW PLANET TYPES: Snowball, Halite, Chthonian, Sub-Brown Dwarf, Tar World, Tempest World
     // ==========================================
     // Their random-generation weight is 0 in planet_gen_data.csv (Unknown Skies and other planet mods
     // dilute those weights too much). Instead, every new sector rolls how many of each type it gets
@@ -1832,6 +1951,122 @@ public class RoguePlanetsModPlugin extends BaseModPlugin {
         convertWorlds(sector, rollCount(countRandom), buildRandom, "halite", "Halite");
         convertWorlds(sector, rollCount(countRandom), buildRandom, "chthonian", "Chthonian");
         convertWorlds(sector, rollCount(countRandom), buildRandom, "subbrown_dwarf", "Sub-Brown Dwarf");
+        convertWorlds(sector, rollCount(countRandom), buildRandom, "tar_world", "Tar World");
+        convertWorlds(sector, rollCount(countRandom), buildRandom, "tempest_world", "Tempest World");
+    }
+
+    // ==========================================
+    // PLANETESIMALS: tiny leftover bodies in asteroid belts (new games only)
+    // ==========================================
+
+    public static final String PLANETESIMAL_TYPE = "planetesimal";
+    public static final String PLANETESIMAL_FLAG = "$rp_planetesimals_generated";
+    /** Smaller than any world in the game (the smallest vanilla moons are about 40 and up). */
+    private static final float PLANETESIMAL_MIN_RADIUS = 18f, PLANETESIMAL_MAX_RADIUS = 28f;
+
+    private void generatePlanetesimals() {
+        SectorAPI sector = Global.getSector();
+        if (sector == null || sector.getMemoryWithoutUpdate().contains(PLANETESIMAL_FLAG)) return;
+        sector.getMemoryWithoutUpdate().set(PLANETESIMAL_FLAG, true);
+        if (!inNewGameProcgen) {
+            log.info("Planetesimals: existing save, none placed (only new games get them).");
+            return;
+        }
+        long seed = (long) sector.getSeedString().hashCode();
+        int target = rollCount(new Random(seed ^ 0x7A11E5L));
+        Random random = new Random(seed ^ 0x51EE7L);
+
+        // every asteroid belt or asteroid ring outside the core; one planetesimal per system at most
+        List<Object[]> belts = new ArrayList<Object[]>();
+        for (StarSystemAPI system : sector.getStarSystems()) {
+            if (isCoreSystem(system)) continue;
+            if (system.getStar() != null && "star_violet".equals(system.getStar().getTypeId())) continue;
+            for (SectorEntityToken t : system.getTerrainCopy()) {
+                if (!(t instanceof com.fs.starfarer.api.campaign.CampaignTerrainAPI)) continue;
+                Object plugin = ((com.fs.starfarer.api.campaign.CampaignTerrainAPI) t).getPlugin();
+                if (plugin instanceof com.fs.starfarer.api.impl.campaign.terrain.AsteroidBeltTerrainPlugin) {
+                    belts.add(new Object[] { system, plugin });
+                }
+            }
+        }
+        java.util.Collections.shuffle(belts, random);
+        java.util.Set<StarSystemAPI> used = new java.util.HashSet<StarSystemAPI>();
+        int made = 0;
+        for (Object[] b : belts) {
+            if (made >= target) break;
+            StarSystemAPI system = (StarSystemAPI) b[0];
+            if (used.contains(system)) continue;
+            com.fs.starfarer.api.impl.campaign.terrain.AsteroidBeltTerrainPlugin belt =
+                (com.fs.starfarer.api.impl.campaign.terrain.AsteroidBeltTerrainPlugin) b[1];
+            try {
+                if (placePlanetesimal(system, belt, random, made)) {
+                    used.add(system);
+                    made++;
+                }
+            } catch (Exception e) {
+                log.error("Planetesimal: could not place one in " + system.getName(), e);
+            }
+        }
+        log.info("=== Planetesimals: " + made + " of " + target + " wanted, from " + belts.size() + " belts. ===");
+    }
+
+    private boolean placePlanetesimal(StarSystemAPI system,
+                                      com.fs.starfarer.api.impl.campaign.terrain.AsteroidBeltTerrainPlugin belt,
+                                      Random random, int index) {
+        com.fs.starfarer.api.impl.campaign.terrain.BaseRingTerrain.RingParams params = belt.getRingParams();
+        if (params == null) return false;
+        SectorEntityToken focus = params.relatedEntity != null ? params.relatedEntity : system.getCenter();
+        float orbitRadius = params.middleRadius + (random.nextFloat() - 0.5f) * params.bandWidthInEngine * 0.5f;
+        float radius = PLANETESIMAL_MIN_RADIUS + random.nextFloat() * (PLANETESIMAL_MAX_RADIUS - PLANETESIMAL_MIN_RADIUS);
+        float days = orbitRadius / (15f + random.nextFloat() * 5f);
+
+        String id = "rp_planetesimal_" + index + "_" + system.getId();
+        PlanetAPI p = system.addPlanet(id, focus, planetesimalName(system, focus), PLANETESIMAL_TYPE,
+            random.nextFloat() * 360f, radius, orbitRadius, days);
+        if (p == null) return false;
+
+        // a bare rock that can still be settled: no air, no deposits, light gravity, as hot or cold as where it sits
+        MarketAPI market = Global.getFactory().createMarket(id + "_market", p.getName(), 0);
+        market.setPlanetConditionMarketOnly(true);
+        market.setPrimaryEntity(p);
+        market.setFactionId(Factions.NEUTRAL);
+        market.addCondition(Conditions.NO_ATMOSPHERE);
+        market.addCondition(Conditions.LOW_GRAVITY);
+        String temp = planetesimalTemperature(system, p);
+        if (temp != null) market.addCondition(temp);
+        market.setSurveyLevel(MarketAPI.SurveyLevel.NONE);
+        p.setMarket(market);
+        log.info("Planetesimal placed: [" + p.getName() + "] in " + system.getName() + " ("
+            + (temp == null ? "temperate" : temp) + ")");
+        return true;
+    }
+
+    /** Very hot close in, hot, nothing in the middle, cold, then very cold far out (or with no proper star). */
+    private String planetesimalTemperature(StarSystemAPI system, PlanetAPI p) {
+        PlanetAPI star = system.getStar();
+        if (star == null || star.getSpec() == null || star.getSpec().isBlackHole() || star.getSpec().isNebulaCenter()
+                || "star_neutron".equals(star.getTypeId())) {
+            return Conditions.VERY_COLD;
+        }
+        float d = Misc.getDistance(p.getLocation(), star.getLocation()) - star.getRadius();
+        if (d < 1500f) return Conditions.VERY_HOT;
+        if (d < 3000f) return Conditions.HOT;
+        if (d > 9000f) return Conditions.VERY_COLD;
+        if (d > 5500f) return Conditions.COLD;
+        return null;
+    }
+
+    /** Named after its parent: "Corvus Beta Minor", or after the planet whose ring it sits in. */
+    private String planetesimalName(StarSystemAPI system, SectorEntityToken focus) {
+        String base = (focus instanceof PlanetAPI && !((PlanetAPI) focus).isStar()) ? focus.getName() : system.getBaseName();
+        java.util.Set<String> names = new java.util.HashSet<String>();
+        for (PlanetAPI q : system.getPlanets()) names.add(q.getName());
+        String[] greek = { "Alpha", "Beta", "Gamma", "Delta", "Epsilon", "Zeta", "Eta", "Theta" };
+        for (String g : greek) {
+            String n = base + " " + g + " Minor";
+            if (!names.contains(n)) return n;
+        }
+        return base + " Minor";
     }
 
     private int rollCount(Random random) {
@@ -1884,6 +2119,14 @@ public class RoguePlanetsModPlugin extends BaseModPlugin {
         }
         if ("subbrown_dwarf".equals(newType)) {
             return planet.isGasGiant() && (lower.equals("gas_giant") || lower.startsWith("us_gas_giant"));
+        }
+        if ("tempest_world".equals(newType)) {
+            // Made from rocky worlds that already have Extreme Weather
+            return !planet.isGasGiant() && !lower.contains("giant") && market.hasCondition(Conditions.EXTREME_WEATHER);
+        }
+        if ("tar_world".equals(newType)) {
+            // Made from toxic worlds: their air and hazard already suit seas of pitch
+            return !planet.isGasGiant() && (lower.contains("toxic") || lower.startsWith("us_acid"));
         }
         if ("chthonian".equals(newType)) {
             if (planet.isGasGiant()) return false;
@@ -1944,6 +2187,38 @@ public class RoguePlanetsModPlugin extends BaseModPlugin {
             rare.add(Conditions.RARE_ORE_MODERATE, 30f); rare.add(Conditions.RARE_ORE_ABUNDANT, 31f);
             rare.add(Conditions.RARE_ORE_RICH, 22f); rare.add(Conditions.RARE_ORE_ULTRARICH, 17f);
             addConditions(market, Conditions.HIGH_GRAVITY, Conditions.NO_ATMOSPHERE, ore.pick(), rare.pick());
+        } else if ("tempest_world".equals(newType)) {
+            // A storm-wrapped world: always a dense atmosphere and extreme weather, plus live lightning over it
+            // Never a mild climate under endless storms; any farmland or water surface the world had stays
+            removeConditions(market, Conditions.NO_ATMOSPHERE, Conditions.THIN_ATMOSPHERE, Conditions.MILD_CLIMATE);
+            addConditions(market, Conditions.DENSE_ATMOSPHERE, Conditions.EXTREME_WEATHER);
+            // The storms are fed by shallow seas of liquid volatiles, so there are always volatiles to extract
+            if (!hasAnyCondition(market, Conditions.VOLATILES_TRACE, Conditions.VOLATILES_DIFFUSE,
+                    Conditions.VOLATILES_ABUNDANT, Conditions.VOLATILES_PLENTIFUL)) {
+                WeightedRandomPicker<String> vol = new WeightedRandomPicker<String>(random);
+                vol.add(Conditions.VOLATILES_TRACE, 25f); vol.add(Conditions.VOLATILES_DIFFUSE, 45f);
+                vol.add(Conditions.VOLATILES_ABUNDANT, 25f); vol.add(Conditions.VOLATILES_PLENTIFUL, 5f);
+                addConditions(market, vol.pick());
+            }
+            if (planet.getContainingLocation() != null) {
+                SectorEntityToken storm = planet.getContainingLocation().addCustomEntity(null, null,
+                        "rp_tempest_lightning", Factions.NEUTRAL);
+                storm.setCircularOrbit(planet, 0f, 0f, 1000f);
+            }
+        } else if ("tar_world".equals(newType)) {
+            // Seas of bitumen: nothing lives or grows here, organics are rich, and the ore lies buried under the pitch
+            removeConditions(market, Conditions.HABITABLE, Conditions.MILD_CLIMATE, Conditions.WATER_SURFACE,
+                    Conditions.FARMLAND_POOR, Conditions.FARMLAND_ADEQUATE, Conditions.FARMLAND_RICH, Conditions.FARMLAND_BOUNTIFUL,
+                    Conditions.ORGANICS_TRACE, Conditions.ORGANICS_COMMON, Conditions.ORGANICS_ABUNDANT, Conditions.ORGANICS_PLENTIFUL);
+            addConditions(market, random.nextFloat() < 0.6f ? Conditions.ORGANICS_ABUNDANT : Conditions.ORGANICS_PLENTIFUL);
+            String[] oreTiers = { Conditions.ORE_SPARSE, Conditions.ORE_MODERATE, Conditions.ORE_ABUNDANT,
+                    Conditions.ORE_RICH, Conditions.ORE_ULTRARICH };
+            for (int i = 0; i < oreTiers.length; i++) {
+                if (!market.hasCondition(oreTiers[i])) continue;
+                market.removeCondition(oreTiers[i]);
+                if (i > 0) addConditions(market, oreTiers[i - 1]); // one tier lower; Sparse ore disappears
+                break;
+            }
         } else if ("subbrown_dwarf".equals(newType)) {
             // Grow toward its usual size only when nothing orbits close enough to end up inside it
             float want = 380f + random.nextFloat() * 70f;
@@ -1958,6 +2233,105 @@ public class RoguePlanetsModPlugin extends BaseModPlugin {
         log.info("New planet type: [" + planet.getName() + "] in [" + planet.getContainingLocation().getName() + "] "
                 + oldType + " -> " + newType + " (radius " + (int) oldRadius + " -> " + (int) planet.getRadius() + ")");
         return true;
+    }
+
+    // ==========================================
+    // PROTOPLANETARY DISK (condition plus the disk in space around the world)
+    // ==========================================
+    // Only on volcanic worlds orbiting a young star directly, with nothing orbiting them and a wide clear lane for
+    // the disk. Each eligible world rolls a chance, so how many a sector gets is unpredictable, and often none.
+
+    public static final String PROTODISK_FLAG = "$rp_protoplanetary_disks_generated";
+    private static final float PROTODISK_CHANCE = 0.25f;
+    /** Where the gaps sit, as fractions of the disk's width; one moonlet sweeps each gap. */
+    private static final float[][] PROTODISK_BANDS = { {0.00f, 0.19f}, {0.25f, 0.40f}, {0.46f, 0.59f}, {0.65f, 0.77f}, {0.83f, 1.00f} };
+    private static final float[] PROTODISK_GAPS = { 0.22f, 0.43f, 0.62f, 0.80f };
+
+    private void generateProtoplanetaryDisks() {
+        SectorAPI sector = Global.getSector();
+        if (sector == null || sector.getMemoryWithoutUpdate().contains(PROTODISK_FLAG)) return;
+        sector.getMemoryWithoutUpdate().set(PROTODISK_FLAG, true);
+        if (!inNewGameProcgen) {
+            log.info("Protoplanetary Disk: existing save, none added (only new games get them).");
+            return;
+        }
+        // Separate dice for the rolls and for building each disk
+        long seed = (long) sector.getSeedString().hashCode();
+        Random rollRandom = new Random(seed ^ 0x9D15C0L);
+        Random buildRandom = new Random(seed ^ 0x4AC3E7L);
+
+        int eligible = 0, made = 0;
+        for (StarSystemAPI system : sector.getStarSystems()) {
+            if (isCoreSystem(system) || system.getAge() != StarAge.YOUNG) continue;
+            for (PlanetAPI planet : new ArrayList<PlanetAPI>(system.getPlanets())) {
+                if (!isProtodiskCandidate(system, planet)) continue;
+                eligible++;
+                if (rollRandom.nextFloat() >= PROTODISK_CHANCE) continue;
+                try {
+                    buildProtoplanetaryDisk(system, planet, buildRandom);
+                    addCustomCondition(planet.getMarket(), "protoplanetary_disk");
+                    made++;
+                    log.info("Protoplanetary Disk added to [" + planet.getName() + "] in [" + system.getName() + "] on roll #" + eligible);
+                } catch (Exception e) {
+                    log.error("Protoplanetary Disk: could not build around " + planet.getName(), e);
+                }
+            }
+        }
+        log.info("=== Protoplanetary Disk generation complete. " + made + " placed from " + eligible + " eligible worlds. ===");
+    }
+
+    private float protodiskOuterRadius(PlanetAPI planet) {
+        return planet.getRadius() + 60f + 480f; // the widest a disk can be built
+    }
+
+    private boolean isProtodiskCandidate(StarSystemAPI system, PlanetAPI planet) {
+        if (planet == null || planet.isStar() || planet.isGasGiant()) return false;
+        String type = planet.getTypeId();
+        if (type == null) return false;
+        String lower = type.toLowerCase();
+        if (!(lower.startsWith("lava") || lower.equals("us_lava") || lower.equals("us_volcanic"))) return false;
+        if (planet.getCustomDescriptionId() != null) return false;   // another mod's (or our own) special world
+        MarketAPI market = planet.getMarket();
+        if (market == null || !isUnclaimed(market) || market.hasCondition("protoplanetary_disk")) return false;
+        return hasRoomToGrow(system, planet, protodiskOuterRadius(planet));
+    }
+
+    /** Orbit period that shrinks toward the planet, so the inner rings visibly overtake the outer ones. */
+    private static float keplerDays(float r) {
+        return 2.5f * (float) Math.pow(r / 100f, 1.9);
+    }
+
+    private void buildProtoplanetaryDisk(StarSystemAPI system, PlanetAPI planet, Random random) {
+        float inner = planet.getRadius() + 60f;
+        float span = 380f + random.nextFloat() * 100f;
+        float tilt = random.nextFloat() * 360f;
+
+        // The rings, with dark gaps left between them
+        for (int i = 0; i < PROTODISK_BANDS.length; i++) {
+            float a = inner + PROTODISK_BANDS[i][0] * span;
+            float b = inner + PROTODISK_BANDS[i][1] * span;
+            float mid = (a + b) / 2f;
+            // The colours are painted into the texture: band i is ring i, hot gold inside out to the icy frost line
+            system.addRingBand(planet, "roguePlanets_disk", "protodisk", 256f, i,
+                    java.awt.Color.WHITE, b - a, mid, keplerDays(mid));
+        }
+
+        // The disk as terrain: hides slow fleets like a ring system, and slows everyone crossing it
+        SectorEntityToken disk = system.addTerrain(ProtoDiskTerrainPlugin.TERRAIN_ID,
+                new com.fs.starfarer.api.impl.campaign.terrain.BaseRingTerrain.RingParams(span, inner + span / 2f, planet,
+                        "Protoplanetary Disk"));
+        disk.setCircularOrbit(planet, 0f, 0f, 100f);
+
+        // A newborn moonlet sweeping each gap clear
+        for (int i = 0; i < PROTODISK_GAPS.length; i++) {
+            float r = inner + PROTODISK_GAPS[i] * span;
+            float size = 14f + random.nextFloat() * 10f;
+            float spin = (1f + random.nextFloat() * 3f) * (random.nextBoolean() ? 1f : -1f);
+            SectorEntityToken moon = system.addCustomEntity(null, null, "rp_disk_moonlet", Factions.NEUTRAL,
+                    new DiskMoonletPlugin.MoonletParams(0, size, spin));
+            moon.setCircularOrbit(planet, tilt + i * 97f + random.nextFloat() * 40f, r, keplerDays(r));
+            moon.setFacing(random.nextFloat() * 360f);
+        }
     }
 
     private void removeConditions(MarketAPI market, String... ids) {

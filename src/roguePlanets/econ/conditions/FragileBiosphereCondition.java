@@ -2,103 +2,64 @@ package roguePlanets.econ.conditions;
 
 import com.fs.starfarer.api.campaign.econ.MarketAPI;
 import com.fs.starfarer.api.Global;
-import com.fs.starfarer.api.campaign.econ.Industry;
+import com.fs.starfarer.api.combat.StatBonus;
 import com.fs.starfarer.api.impl.campaign.econ.BaseMarketConditionPlugin;
-import com.fs.starfarer.api.impl.campaign.ids.Industries;
+import com.fs.starfarer.api.impl.campaign.ids.Stats;
 import com.fs.starfarer.api.ui.TooltipMakerAPI;
 import com.fs.starfarer.api.util.Misc;
 
-import java.util.ArrayList;
-import java.util.List;
-
+/**
+ * Eden worlds. The biosphere can carry exactly one industry, of the player's choice. The cap uses the game's own
+ * industry limit, so the colony screen itself greys out a second industry: nothing is ever built and then removed.
+ * Structures (spaceport, defenses, Patrol HQ and so on) are unaffected. Also -10% hazard.
+ */
 public class FragileBiosphereCondition extends BaseMarketConditionPlugin {
 
-    public static final String PATROL_HQ = "patrolhq";
-    public static final String MILITARY_BASE = "militarybase";
-    public static final String HIGH_COMMAND = "highcommand";
+    public static final int MAX_INDUSTRIES = 1;
 
-    private float messageCooldown = 0f;
+    /** Real seconds between re-checks of the cap (the colony's own limit changes as it grows). */
+    private static final float CHECK_SECONDS = 0.25f;
+    private transient float checkTimer = 0f;
+    /** No longer used. Kept only because 1.0.x saves store it, and a save can't load if a stored field is missing. */
+    @SuppressWarnings("unused")
+    private float messageCooldown;
 
-    public static boolean isIndustryAllowed(Industry ind) {
-        if (ind == null) return true;
-
-        if (!ind.isIndustry()) {
-            return true;
-        }
-
-        return Industries.FARMING.equals(ind.getId()) || "farming".equals(ind.getId());
-    }
-
-    private void enforceAllowedIndustries() {
+    /**
+     * Sets the colony's industry limit to exactly MAX_INDUSTRIES. The limit is the sum of every flat bonus (Population
+     * and Infrastructure, items and so on) times every multiplier, so this adds the one multiplier that brings that
+     * total to exactly one, whatever the rest add up to.
+     */
+    private void capIndustries(String id) {
         if (market == null) return;
-
-        // The normal case, nothing forbidden, costs only this quick loop: the list is built only when needed
-        List<Industry> toRemove = null;
-        for (Industry ind : market.getIndustries()) {
-            if (!isIndustryAllowed(ind)) {
-                if (toRemove == null) toRemove = new ArrayList<Industry>();
-                toRemove.add(ind);
-            }
-        }
-
-        if (toRemove == null) return;
-
-        boolean shouldNotify = messageCooldown <= 0f;
-
-        for (Industry ind : toRemove) {
-            float cost = ind.getBuildCost();
-            String id = ind.getId();
-            String name = ind.getCurrentName();
-
-            market.removeIndustry(id, null, false);
-
-            if (MILITARY_BASE.equals(id) || HIGH_COMMAND.equals(id)) {
-                if (!market.hasIndustry(PATROL_HQ)) {
-                    market.addIndustry(PATROL_HQ);
-                }
-            }
-
-            if (market.isPlayerOwned()) {
-                // the refund always goes through; the cooldown only limits how often the message shows
-                if (Global.getSector().getPlayerFleet() != null) {
-                    Global.getSector().getPlayerFleet().getCargo().getCredits().add(cost);
-                }
-                if (shouldNotify) {
-                    Global.getSector().getCampaignUI().addMessage(
-                        "Construction halted on " + market.getName() + " [" + name +
-                        "]: Only Farming is permitted under Fragile Biosphere zoning. Structures upgraded into industries are reverted, and credits are refunded.",
-                        Misc.getNegativeHighlightColor()
-                    );
-                    messageCooldown = 1.5f;
-                }
-            }
-        }
+        StatBonus max = market.getStats().getDynamic().getMod(Stats.MAX_INDUSTRIES);
+        max.unmodifyMult(id);
+        float current = max.computeEffective(0f);
+        if (current <= 0f) return; // not a colony yet
+        max.modifyMult(id, MAX_INDUSTRIES / current, "Fragile Biosphere");
     }
 
     @Override
     public void apply(String id) {
-        if (market != null) {
-            market.getHazard().modifyFlat(id, -0.10f, "Fragile Biosphere");
-            enforceAllowedIndustries();
-        }
+        if (market == null) return;
+        market.getHazard().modifyFlat(id, -0.10f, "Fragile Biosphere");
+        capIndustries(id);
     }
 
     @Override
     public void unapply(String id) {
-        if (market != null) {
-            market.getHazard().unmodify(id);
-        }
+        if (market == null) return;
+        market.getHazard().unmodify(id);
+        market.getStats().getDynamic().getMod(Stats.MAX_INDUSTRIES).unmodifyMult(id);
     }
 
     @Override
     public void advance(float amount) {
         super.advance(amount);
-        if (messageCooldown > 0f) {
-            messageCooldown -= amount;
-        }
-        if (market != null) {
-            enforceAllowedIndustries();
-        }
+        if (market == null) return;
+        checkTimer -= amount;
+        if (checkTimer > 0f) return;
+        checkTimer = CHECK_SECONDS;
+        capIndustries(getModId()); // keeps it at one as the colony grows
     }
 
     @Override
@@ -127,18 +88,13 @@ public class FragileBiosphereCondition extends BaseMarketConditionPlugin {
     private void createTooltipBody(TooltipMakerAPI tooltip, boolean expanded) {
         if (!Global.CODEX_TOOLTIP_MODE) tooltip.addTitle("Fragile Biosphere");
         tooltip.addPara(
-            "The world's hyper-delicate planetary ecosystem strictly prohibits commercial and heavy industrial zoning. " +
-            "Farming is the only permitted industry. Any non-agricultural industry constructed, or any civilian or military " +
-            "structure upgraded into an industry (such as Patrol HQ to Military Base), will be dismantled and refunded.",
+            "The world's hyper-delicate planetary ecosystem can bear only the lightest touch. Its custodians permit a single "
+            + "industry on the surface, and nothing more.",
             10f
         );
-        tooltip.addPara("-10%% hazard rating.", 10f, Misc.getPositiveHighlightColor(), "-10%");
-        tooltip.addPara(
-            "Strict zoning: %s is the only industry permitted on this world. All other industries and structure-to-industry upgrades are prohibited.",
-            10f,
-            Misc.getHighlightColor(),
-            "Farming"
-        );
+        tooltip.addPara("%s hazard rating.", 10f, Misc.getPositiveHighlightColor(), "-10%");
+        tooltip.addPara("Maximum industries: %s, whatever the colony's size. Structures are not affected.", 10f,
+            Misc.getHighlightColor(), "" + MAX_INDUSTRIES);
     }
 
     @Override

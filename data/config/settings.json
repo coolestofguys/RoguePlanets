@@ -14,6 +14,15 @@
 		"characters":{
 			"roguePlanets_afterlight_captain":"graphics/portraits/afterlight_captain.png",
 		},
+		# Soft flash used for Tempest World lightning.
+		"roguePlanets_fx":{
+			"flash":"graphics/fx/rp_flash.png",
+		},
+		# Protoplanetary disk: ring texture (four 256-px bands) and the moonlets in its gaps.
+		"roguePlanets_disk":{
+			"protodisk":"graphics/planets/rp_protodisk.png",
+			"moonlet":"graphics/planets/rp_disk_moonlet.png",
+		},
 		# Sundered world crust fragments (loaded here so the fragment plugin can draw them).
 		"roguePlanets_sundered":{
 			"frag0":"graphics/planets/sundered_fragment0.png",

@@ -65,7 +65,7 @@ public class Stage16 {
     }
 
     /** True once the player has chosen an ending. */
-    public static boolean done() { return AfterlightStory.getFlag("ending") != null; }
+    public static boolean done() { return AfterlightStory.getFlag("ending").length() > 0; } // getFlag gives "" (never null) before an ending
 
     private static void L(StoryDialogue.Node n, String text) { n.voice("The light", text); }
 

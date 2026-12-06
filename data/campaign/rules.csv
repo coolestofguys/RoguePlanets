@@ -147,3 +147,27 @@ rp_king_option,PopulateOptions,"$hasMarket
 $menuState == main",RpKingOffer,,,Trash King: offers the call-back button while the deposed king can still be called back
 rp_king_restore,DialogOptionSelected,$option == rpKingRestore,"RpKingRestore
 FireAll PopulateOptions","The word travels the colony faster than you do. By evening the Trash King is back on the seat, and nobody admits to having doubted it.",,Trash King: call the king back
+tf_entityOpen,OpenInteractionDialog,$tf_entity score:1000,TfOpen,,,"The First: hands a Primacy Marker, the Pathfinder Relay or the unknown marker to roguePlanets.first"
+tf_envoyBegin,BeginFleetEncounter,$tf_envoy score:1000,"AddText ""You're being hailed by the Pathfinder Envoy."" $faction.baseColor
+$hailing = true 0",,,"The First: the Envoy always opens a comm link (modeled on dstr_normalStart)"
+tf_envoyComm,OpenCommLink,$entity.tf_envoy score:1000,TfOpen,,,The First: hands the Envoy's comm link to roguePlanets.first
+rw_entityOpen,OpenInteractionDialog,$rw_entity score:1000,RwOpen,,,"The Red Well: hands the Tether or the Tri-Tachyon derelict to roguePlanets.redwell"
+rw_quietBegin,BeginFleetEncounter,$rw_talk score:1000,$hailing = true 0,,,"The Red Well: quiet fleets and the Directive always open a comm link (as tf_envoyBegin)"
+rw_quietComm,OpenCommLink,$entity.rw_talk score:1000,RwOpen,,,The Red Well: hands a quiet fleet's comm link to roguePlanets.redwell
+rw_tameHint,BeginFleetEncounter,"$faction.id == remnant score:100
+!$shownFleetDescAlready
+RwTame ready","FleetDesc
+$shownFleetDescAlready = true 0
+$highlightComms = true 0
+RwTame hint",,,"The Red Well, listen ending: a Remnant fleet that could be tamed (replaces initial_AnyFleet once, keeping its FleetDesc)"
+rw_tameOffer,OpenCommLink,"$faction.id == remnant score:2000
+RwTame known","$player.metRemnants = true
+RwTame offer",,,"The Red Well, listen ending: reach for the quiet under a Remnant fleet, or cut the link"
+rw_tameDo,DialogOptionSelected,$option == rw_tame,RwTame do,,,The Red Well: the taming itself
+rw_tameEnd,DialogOptionSelected,$option == rw_tameEnd,EndConversation,,,The Red Well: back to the encounter (the fleet is non-hostile now; it becomes the escort once the dialog closes)
+rw_ilseOff,PopulateOptions,"$hasMarket
+$menuState == main
+$global.rw_ilseAboard",,,0:rw_ilseOff:See Ilse off at the cargo ramp,"The Red Well, sever ending: Ilse leaves at the next port the player docks at"
+rw_ilseOffDo,DialogOptionSelected,$option == rw_ilseOff,RwIlseLeaves,,rw_ilseOffEnd:Watch her go,The Red Well: her walk-away paragraph (clears $rw_ilseAboard)
+rw_ilseOffEnd,DialogOptionSelected,$option == rw_ilseOffEnd,"ShowDefaultVisual
+FireAll PopulateOptions",,,The Red Well: back to the port menu
