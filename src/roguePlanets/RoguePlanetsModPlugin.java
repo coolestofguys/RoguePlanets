@@ -2015,8 +2015,19 @@ public class RoguePlanetsModPlugin extends BaseModPlugin {
                                       Random random, int index) {
         com.fs.starfarer.api.impl.campaign.terrain.BaseRingTerrain.RingParams params = belt.getRingParams();
         if (params == null) return false;
-        SectorEntityToken focus = params.relatedEntity != null ? params.relatedEntity : system.getCenter();
+        // The belt is centred on its terrain entity, which follows whatever it orbits; use that, then the ring's own entity
+        SectorEntityToken focus = null;
+        SectorEntityToken ringEntity = belt.getEntity();
+        if (ringEntity != null && ringEntity.getOrbitFocus() != null) focus = ringEntity.getOrbitFocus();
+        if (focus == null) focus = params.relatedEntity;
+        if (focus == null) focus = system.getCenter();
         float orbitRadius = params.middleRadius + (random.nextFloat() - 0.5f) * params.bandWidthInEngine * 0.5f;
+        // 6 Dec fix: one was found inside a blue giant. Never place one whose orbit comes near any star in the system;
+        // the caller then just tries another belt.
+        if (!clearOfStars(system, focus, orbitRadius)) {
+            log.info("Planetesimal: skipped a belt in " + system.getName() + ", its orbit would pass too close to a star.");
+            return false;
+        }
         float radius = PLANETESIMAL_MIN_RADIUS + random.nextFloat() * (PLANETESIMAL_MAX_RADIUS - PLANETESIMAL_MIN_RADIUS);
         float days = orbitRadius / (15f + random.nextFloat() * 5f);
 
@@ -2038,6 +2049,20 @@ public class RoguePlanetsModPlugin extends BaseModPlugin {
         p.setMarket(market);
         log.info("Planetesimal placed: [" + p.getName() + "] in " + system.getName() + " ("
             + (temp == null ? "temperate" : temp) + ")");
+        return true;
+    }
+
+    /** True if a circular orbit of this radius around focus stays well away from every star in the system. */
+    private boolean clearOfStars(StarSystemAPI system, SectorEntityToken focus, float orbitRadius) {
+        // circling a planet (a belt around a giant): stay well outside it too
+        if (focus instanceof PlanetAPI && !((PlanetAPI) focus).isStar()
+                && orbitRadius < ((PlanetAPI) focus).getRadius() + 150f) return false;
+        for (PlanetAPI star : system.getPlanets()) {
+            if (!star.isStar()) continue;
+            float margin = Math.max(500f, star.getRadius() * 0.5f);
+            float d = (star == focus) ? 0f : Misc.getDistance(focus.getLocation(), star.getLocation());
+            if (Math.abs(orbitRadius - d) < star.getRadius() + margin) return false;
+        }
         return true;
     }
 
