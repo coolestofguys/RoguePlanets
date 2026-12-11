@@ -121,45 +121,24 @@ public class RadiolyticCatalystCondition extends BaseMarketConditionPlugin imple
     }
 
     private void createTooltipBody(TooltipMakerAPI tooltip, boolean expanded) {
-        if (!Global.CODEX_TOOLTIP_MODE) tooltip.addTitle("Radiolytic Catalyst");
-        tooltip.addPara(
-            "Unique ionizing mineral deposits and actinide isotopes embedded within the planetary crust emit a continuous, low-intensity radiolytic emission spectrum. When mined and channeled into bio-chemical synthesis vats, these radiation fields act as an extraordinary catalytic agent, refining crude narcotic precursors into exceptionally potent, ultra-pure designer compounds without requiring expensive industrial reagents.",
-            10f
-        );
+        SynergyTooltip.title(tooltip, "Radiolytic Catalyst", market);
+        SynergyTooltip.description(tooltip, market,
+            "Radioactive minerals in the crust of $planet give off a steady, low level of radiation. Mined and piped into chemical vats, they act as a catalyst that turns cheap precursors into very pure, very potent drugs.");
 
-        SynergyTooltip.heading(tooltip, "Catalytic Synthesis Status");
-
-        if (isColonized()) {
-            if (isSynergyActive()) {
-                SynergyTooltip.status(tooltip, "Catalytic Synthesis", true,
-                    "OPERATIONAL (Mining & Light Industry Synchronized)");
-
-                int pct = Math.round((DRUG_EXPORT_MULT - 1f) * 100f);
-                tooltip.addPara("Recreational drug export profits: %s", 5f,
-                    Misc.getPositiveHighlightColor(), "+" + pct + "%");
-                if (getBaseDrugExportIncome() > 0) {
-                    tooltip.addPara("Current bonus: %s per month", 3f,
-                        Misc.getPositiveHighlightColor(), "+" + Misc.getDGSCredits(getBonusIncome()));
-                } else {
-                    SynergyTooltip.note(tooltip,
-                        "Catalytic synthesis is online, but the colony has no drug export income yet. Drugs must be produced and exported (Free Port is required to export them).");
-                }
-                SynergyTooltip.note(tooltip,
-                    "The premium appears as its own High-grade drugs line under this colony's exports in the monthly income report.");
+        boolean col = isColonized();
+        boolean on = col && isSynergyActive();
+        SynergyTooltip.section(tooltip, "Catalytic Synthesis");
+        SynergyTooltip.status(tooltip, "Catalytic Synthesis", on);
+        int pct = Math.round((DRUG_EXPORT_MULT - 1f) * 100f);
+        SynergyTooltip.effect(tooltip, "%s income from recreational drugs exports", "+" + pct + "%");
+        if (on) {
+            if (getBaseDrugExportIncome() > 0) {
+                SynergyTooltip.effect(tooltip, "Currently %s per month.", "+" + Misc.getDGSCredits(getBonusIncome()));
             } else {
-                SynergyTooltip.status(tooltip, "Catalytic Synthesis", false,
-                    "INACTIVE (Requires Mining & Light Industry)");
-                SynergyTooltip.note(tooltip,
-                    "Establishing both a working Mining operation and a Light Industry starts the catalytic processing, raising the profits from this colony's recreational drug exports.");
+                SynergyTooltip.text(tooltip, "The colony has no drugs export income yet: drugs have to be produced and exported, which needs a Free Port.");
             }
-
-            SynergyTooltip.prerequisiteHeader(tooltip);
-            SynergyTooltip.prerequisite(tooltip, "Mining Industry", isMiningActive());
-            SynergyTooltip.prerequisite(tooltip, "Light Industry", isLightIndustryActive());
-        } else {
-            SynergyTooltip.uncolonized(tooltip, "Catalytic Potential",
-                "When colonized with both Mining and Light Industry, the colony's recreational drug exports sell at a premium, raising their profits.");
         }
+        SynergyTooltip.prerequisites(tooltip, "Mining", col && isMiningActive(), "Light Industry", col && isLightIndustryActive());
     }
 
     @Override

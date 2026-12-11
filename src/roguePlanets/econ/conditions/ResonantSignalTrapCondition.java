@@ -108,44 +108,32 @@ public class ResonantSignalTrapCondition extends BaseMarketConditionPlugin {
     }
 
     private void createTooltipBody(TooltipMakerAPI tooltip, boolean expanded) {
-        if (!Global.CODEX_TOOLTIP_MODE) tooltip.addTitle("Resonant Signal Trap");
-        tooltip.addPara(
-            "The thick atmosphere of this world traps every signal that reaches it, bouncing the energy back and forth until the sky hums with stored charge. "
-            + "A Waystation can cut a channel through the air and let that charge escape in one enormous pulse, and a Megaport's "
-            + "vast transmitters carry it out across the whole system. For a short while nothing in the system can see anything, and the air takes about a month to fill up again.",
-            10f);
+        SynergyTooltip.title(tooltip, "Resonant Signal Trap", market);
+        SynergyTooltip.description(tooltip, market,
+            "The thick atmosphere of $planet traps every signal that reaches it, and the energy builds until the sky hums with charge. A Waystation can release it in a single pulse, and a Megaport's transmitters can carry that pulse across the system, blinding everything in it for a while.");
 
-        SynergyTooltip.heading(tooltip, "Signal Blackout");
-
-        if (colonized()) {
-            boolean way = hasWaystation();
-            boolean port = hasMegaport();
-            boolean on = way && port;
-            if (on) {
-                StarSystemAPI system = market != null && market.getContainingLocation() instanceof StarSystemAPI
-                    ? (StarSystemAPI) market.getContainingLocation() : null;
-                float left = daysLeft(system);
-                if (left <= 0f) {
-                    tooltip.addPara("Pulse: %s", 5f, Misc.getPositiveHighlightColor(), "CHARGED");
-                } else {
-                    tooltip.addPara("Pulse: %s", 5f, Misc.getNegativeHighlightColor(), "recharging, " + (int) Math.ceil(left) + " days left");
-                }
-                tooltip.addPara("In any encounter in this system, choose %s to end it at once.", 3f, Misc.getHighlightColor(),
+        boolean col = colonized();
+        boolean way = col && hasWaystation();
+        boolean port = col && hasMegaport();
+        boolean on = way && port;
+        SynergyTooltip.section(tooltip, "Signal Blackout");
+        SynergyTooltip.status(tooltip, "Signal Trap", on);
+        SynergyTooltip.effect(tooltip, "Once every %s days, break off any encounter in this system without a fight",
+            "" + (int) RECHARGE_DAYS);
+        SynergyTooltip.text(tooltip,
+            "The pulse also slows every hostile fleet in the system for five days and makes them lose track of you. Its charge is shared by the whole star system.");
+        if (on) {
+            StarSystemAPI system = market != null && market.getContainingLocation() instanceof StarSystemAPI
+                ? (StarSystemAPI) market.getContainingLocation() : null;
+            float left = daysLeft(system);
+            if (left <= 0f) {
+                SynergyTooltip.effect(tooltip, "The pulse is %s. In an encounter here, choose %s.", "charged",
                     "\"Activate Signal Blackout to disengage freely\"");
             } else {
-                tooltip.addPara("Synergy: %s", 5f, Misc.getNegativeHighlightColor(), "INACTIVE");
+                SynergyTooltip.effect(tooltip, "The pulse is recharging: %s days left.", "" + (int) Math.ceil(left));
             }
-            SynergyTooltip.prerequisiteHeader(tooltip);
-            SynergyTooltip.prerequisite(tooltip, "Waystation", way);
-            SynergyTooltip.prerequisite(tooltip, "Megaport", port);
-            SynergyTooltip.note(tooltip,
-                "While both are working, once every " + (int) RECHARGE_DAYS + " days, shared by the whole star system, you can break off any encounter in this system without a fight. "
-                + "The pulse also slows every hostile fleet in the system for five days and makes them lose track of you.");
-        } else {
-            SynergyTooltip.uncolonized(tooltip, "Potential",
-                "With a Waystation and a Megaport both working, a colony here lets you slip away from one encounter in this system every "
-                + (int) RECHARGE_DAYS + " days and slows every hostile fleet in the system for five days.");
         }
+        SynergyTooltip.prerequisites(tooltip, "Waystation", way, "Megaport", port);
     }
 
     @Override

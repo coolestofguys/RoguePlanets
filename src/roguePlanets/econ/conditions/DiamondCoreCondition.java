@@ -94,36 +94,18 @@ public class DiamondCoreCondition extends BaseMarketConditionPlugin implements M
     }
 
     private void createTooltipBody(TooltipMakerAPI tooltip, boolean expanded) {
-        if (!Global.CODEX_TOOLTIP_MODE) tooltip.addTitle("Diamond Core");
-        tooltip.addPara(
-            "Immense pressure has locked much of this world's interior into ultra-dense diamond. "
-            + "With Mining and a Megaport working together, the whole colony becomes one shared enterprise: "
-            + "the haul is worked by everyone and sold off-world, and every resident is free to profit from it, "
-            + "so no one here asks for hazard pay.",
-            10f);
+        SynergyTooltip.title(tooltip, "Diamond Core", market);
+        SynergyTooltip.description(tooltip, market,
+            "Pressure has turned much of the interior of $planet into diamond. With Mining and a Megaport working together, the whole colony shares in the trade, and nobody here needs hazard pay to stay.");
 
-        SynergyTooltip.heading(tooltip, "Shared Diamond Hauls");
-
-        if (colonized()) {
-            boolean mine = hasMining();
-            boolean port = hasMegaport();
-            boolean on = mine && port;
-            if (on) {
-                tooltip.addPara("Growth: %s", 5f, Misc.getPositiveHighlightColor(), "hazard pay effect, built in");
-                tooltip.addPara("Hazard pay cost: %s", 3f, Misc.getPositiveHighlightColor(), "none (toggle held off)");
-            } else {
-                tooltip.addPara("Synergy: %s", 5f, Misc.getNegativeHighlightColor(), "INACTIVE");
-            }
-            SynergyTooltip.prerequisiteHeader(tooltip);
-            SynergyTooltip.prerequisite(tooltip, "Mining", mine);
-            SynergyTooltip.prerequisite(tooltip, "Megaport", port);
-            SynergyTooltip.note(tooltip,
-                "While both are working, the colony grows as if hazard pay were always in force, at no cost to you. "
-                + "The Hazard Pay toggle is held off, since the bonus is already applied.");
-        } else {
-            SynergyTooltip.uncolonized(tooltip, "Potential",
-                "With Mining and a Megaport both working, a colony here gets the growth effect of hazard pay built in, at no cost.");
-        }
+        boolean col = colonized();
+        boolean mine = col && hasMining();
+        boolean port = col && hasMegaport();
+        SynergyTooltip.section(tooltip, "Shared Diamond Hauls");
+        SynergyTooltip.status(tooltip, "Shared Hauls", mine && port);
+        SynergyTooltip.effect(tooltip, "Population growth as if %s were always in force, at no cost", "hazard pay");
+        SynergyTooltip.text(tooltip, "The Hazard Pay toggle is held off while this is in effect, since the bonus is already applied.");
+        SynergyTooltip.prerequisites(tooltip, "Mining", mine, "Megaport", port);
     }
 
     @Override

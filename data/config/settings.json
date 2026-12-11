@@ -4,6 +4,7 @@
 		"roguePlanets_phantomCombat":"roguePlanets.PhantomCombatPlugin",
 		"roguePlanets_strangeCombat":"roguePlanets.StrangeCombatPlugin",
 		"roguePlanets_groundMissiles":"roguePlanets.GroundMissilePlugin",
+		"roguePlanets_dustShroud":"roguePlanets.DustShroudPlugin",
 	},
 	# Custom rule commands used by this mod's dialogue (VioletClaimAfterlight).
 	"ruleCommandPackages":[

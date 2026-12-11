@@ -32,7 +32,6 @@ import com.fs.starfarer.api.impl.campaign.ids.Factions;
 import com.fs.starfarer.api.impl.campaign.ids.Industries;
 import com.fs.starfarer.api.impl.campaign.ids.Items;
 import com.fs.starfarer.api.impl.campaign.ids.Tags;
-import com.fs.starfarer.api.ui.Alignment;
 import com.fs.starfarer.api.ui.TooltipMakerAPI;
 import com.fs.starfarer.api.util.IntervalUtil;
 import com.fs.starfarer.api.util.ListMap;
@@ -584,67 +583,27 @@ public class ForgottenVaultWorldCondition extends BaseMarketConditionPlugin {
     }
 
     private void createTooltipBody(TooltipMakerAPI tooltip, boolean expanded) {
-        if (!Global.CODEX_TOOLTIP_MODE) tooltip.addTitle("Forgotten Vault-World");
-        tooltip.addPara(
-            "Deep beneath the surface crust of this dead world lies a titanic, sealed repository predating the Collapse: a legendary hoard of pristine hulls, hyper-advanced matrices, and forbidden schematics untouched for centuries. Ripping open its automated seals and scouring its sprawling subterranean databanks yields miraculous technological finds, but the process awakens unpredictable security constructs, erratic anomaly radiation, and superstitious panic among colonial work crews.",
-            10f
-        );
+        SynergyTooltip.title(tooltip, "Forgotten Vault-World", market);
+        SynergyTooltip.description(tooltip, market,
+            "A sealed vault lies under the crust of $planet, stocked by someone who never came back for it. Its ships, cores and blueprints are of every age, some from before the Collapse and some far newer. Digging into it pays well, but it also wakes old security systems and frightens the work crews.");
 
         boolean exhausted = isVaultExhausted();
         Industry techMining = market != null ? market.getIndustry(Industries.TECHMINING) : null;
         boolean isActive = techMining != null && techMining.isFunctional() && !exhausted;
 
-        tooltip.addSectionHeading("Excavation Modifiers", Alignment.MID, 10f);
-
+        SynergyTooltip.section(tooltip, "Vault Excavation");
+        if (exhausted) SynergyTooltip.status(tooltip, "Vault Excavation", false, "EXHAUSTED");
+        else SynergyTooltip.status(tooltip, "Vault Excavation", isActive);
         if (!exhausted) {
-            tooltip.addPara("Bonus vault caches each month: %s", 10f,
-                Misc.getPositiveHighlightColor(),
-                "2"
-            );
-
-            tooltip.addPara("Tech Mining upkeep: %s", 5f,
-                Misc.getNegativeHighlightColor(),
-                "x" + (int)UPKEEP_MULT
-            );
-
-            if (isActive) {
-                tooltip.addPara("Active Vault Excavation Status: %s", 10f,
-                    Misc.getHighlightColor(),
-                    "ACTIVE"
-                );
-                tooltip.addPara("Colony hazard rating: %s", 5f,
-                    Misc.getNegativeHighlightColor(),
-                    "+50%"
-                );
-                tooltip.addPara("Colony stability: %s", 5f,
-                    Misc.getNegativeHighlightColor(),
-                    "" + (int)STABILITY_PENALTY
-                );
-                tooltip.addPara("Colony accessibility: %s", 5f,
-                    Misc.getNegativeHighlightColor(),
-                    "" + (int)(ACCESSIBILITY_PENALTY * 100f) + "%"
-                );
-            } else {
-                tooltip.addPara("Active Vault Excavation Status: %s", 10f,
-                    Misc.getGrayColor(),
-                    "INACTIVE (Requires functional Tech Mining industry)"
-                );
-                tooltip.addPara("When Tech Mining is built and active, colony hazard increases by %s, stability suffers %s, and accessibility %s.", 5f,
-                    Misc.getNegativeHighlightColor(),
-                    "+50%",
-                    "" + (int)STABILITY_PENALTY,
-                    "" + (int)(ACCESSIBILITY_PENALTY * 100f) + "%"
-                );
-            }
+            SynergyTooltip.effect(tooltip, "%s bonus vault caches each month (Tech-Mining)", "+2");
+            SynergyTooltip.effect(tooltip, "%s upkeep (Tech-Mining)", SynergyTooltip.mult(UPKEEP_MULT));
+            SynergyTooltip.effect(tooltip, "%s hazard rating (Tech-Mining)", SynergyTooltip.pct(HAZARD_PENALTY));
+            SynergyTooltip.effect(tooltip, "%s stability (Tech-Mining)", SynergyTooltip.signed(STABILITY_PENALTY));
+            SynergyTooltip.effect(tooltip, "%s accessibility (Tech-Mining)", SynergyTooltip.pct(ACCESSIBILITY_PENALTY));
+            SynergyTooltip.prerequisites(tooltip, "Tech-Mining", isActive);
         } else {
-            tooltip.addPara("Vault Sector Status: %s", 10f,
-                Misc.getGrayColor(),
-                "EXHAUSTED"
-            );
-            tooltip.addPara(
-                "Prolonged tech mining operations have thoroughly scoured and cleared the deep sealed vaults. With all major repositories stripped down to scattered debris, the vault yield bonuses and hazardous expeditionary penalties have permanently ceased.",
-                5f
-            );
+            SynergyTooltip.text(tooltip,
+                "Prolonged tech mining operations have thoroughly scoured and cleared the deep sealed vaults. With all major repositories stripped down to scattered debris, the vault yield bonuses and hazardous expeditionary penalties have permanently ceased.");
         }
     }
 

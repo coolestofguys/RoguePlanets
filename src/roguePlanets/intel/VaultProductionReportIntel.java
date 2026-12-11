@@ -106,7 +106,7 @@ public class VaultProductionReportIntel extends BaseIntelPlugin {
 
         info.addSectionHeading("Subterranean Vault Breach", Alignment.MID, 10f);
         info.addPara(
-            "Excavation teams scouring the deep pre-Collapse repositories bypassed secondary security bulkheads, retrieving two additional caches of technological artifacts and raw materials:",
+            "Excavation teams scouring the vault's deepest repositories bypassed secondary security bulkheads, retrieving two additional caches of technological artifacts and raw materials:",
             10f
         );
 

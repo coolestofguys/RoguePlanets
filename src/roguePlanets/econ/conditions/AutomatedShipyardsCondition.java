@@ -271,50 +271,28 @@ public class AutomatedShipyardsCondition extends BaseMarketConditionPlugin {
     }
 
     private void createTooltipBody(TooltipMakerAPI tooltip, boolean expanded) {
-        if (!Global.CODEX_TOOLTIP_MODE) tooltip.addTitle("Automated Shipyards");
-        tooltip.addPara(
-            "Deep within the sprawling industrial ruins of this world lies a dormant, self-replicating Remnant fabrication nexus. Though partially degraded, automated sub-routines still pulse through its subterranean slipways, quietly churning out lethal autonomous hulls and specialized ordnance using scavenged planetary slag.",
-            10f
-        );
+        SynergyTooltip.title(tooltip, "Automated Shipyards", market);
+        SynergyTooltip.description(tooltip, market,
+            "A Remnant fabrication complex lies under the industrial ruins of $planet, damaged but still running. Its slipways turn scrap into warships for whoever holds the colony above, and its stray signals unsettle everyone who lives near it.");
 
-        tooltip.addPara("Generates a friendly autonomous %s composed of %s, scaling in strength with colony size and the market's fleet size.",
-            10f,
-            Misc.getPositiveHighlightColor(),
-            "Medium Patrol",
-            "Remnant combat hulls"
-        );
+        SynergyTooltip.effect(tooltip, "%s stability", "-" + STABILITY_PENALTY);
+        SynergyTooltip.effect(tooltip, "Generates a friendly autonomous %s of %s, scaling with colony size and the colony's fleet size",
+            "medium patrol", "Remnant combat hulls");
 
-        tooltip.addPara("Colony stability reduced by %s due to pervasive autonomous signals and erratic AI subroutines.",
-            10f,
-            Misc.getNegativeHighlightColor(),
-            "" + STABILITY_PENALTY
-        );
-
-        if (market != null && !market.isPlanetConditionMarketOnly() && market.getSize() >= 3) {
+        boolean live = market != null && !market.isPlanetConditionMarketOnly() && market.getSize() >= 3;
+        if (live) {
             int pts = Math.round(getCombatPoints());
             MemoryAPI mem = market.getMemoryWithoutUpdate();
             float cycle = mem.getFloat(getCooldownTimerKey());
             int remaining = Math.max(1, Math.round(RESPAWN_DELAY_DAYS - cycle));
-
             if (mem.getBoolean(getDeadKey())) {
-                tooltip.addPara("Fabrication nexus status: %s (reconstructing destroyed flotilla, ~%s days remaining).",
-                    10f,
-                    Misc.getNegativeHighlightColor(),
-                    "Slipways offline",
-                    "" + remaining
-                );
+                SynergyTooltip.warning(tooltip, "The flotilla was destroyed. The slipways are rebuilding it: about " + remaining + " days left.");
             } else {
-                tooltip.addPara("Current fabrication output: ~%s combat points (Size %s).",
-                    10f,
-                    Misc.getHighlightColor(),
-                    "" + pts, "" + market.getSize()
-                );
+                SynergyTooltip.effect(tooltip, "The current flotilla is worth about %s combat points.", "" + pts);
             }
-        } else {
-            tooltip.addPara("Fabrication nexus will activate once a colony of size 3 or greater is established.", 10f, Misc.getGrayColor());
         }
-
-        tooltip.addPara("Every " + (int) RESPAWN_DELAY_DAYS + " days the slipways review the active flotilla and refit it if the colony has grown or its fleet size has risen. A destroyed flotilla takes the same " + (int) RESPAWN_DELAY_DAYS + " days to rebuild.", 10f, Misc.getGrayColor());
+        SynergyTooltip.effect(tooltip, "Every %s days the slipways review the flotilla and refit it if the colony or its fleet size has grown. A destroyed flotilla takes the same %s days to rebuild.",
+            "" + (int) RESPAWN_DELAY_DAYS, "" + (int) RESPAWN_DELAY_DAYS);
     }
 
     @Override

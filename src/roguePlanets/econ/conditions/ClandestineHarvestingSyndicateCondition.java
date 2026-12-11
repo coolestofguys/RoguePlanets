@@ -20,7 +20,6 @@ import com.fs.starfarer.api.impl.campaign.ids.FleetTypes;
 import com.fs.starfarer.api.impl.campaign.ids.Industries;
 import com.fs.starfarer.api.impl.campaign.ids.MemFlags;
 import com.fs.starfarer.api.impl.campaign.population.PopulationComposition;
-import com.fs.starfarer.api.ui.Alignment;
 import com.fs.starfarer.api.ui.TooltipMakerAPI;
 import com.fs.starfarer.api.util.IntervalUtil;
 import com.fs.starfarer.api.util.Misc;
@@ -417,43 +416,21 @@ public class ClandestineHarvestingSyndicateCondition extends BaseMarketCondition
     }
 
     private void createTooltipBody(TooltipMakerAPI tooltip, boolean expanded) {
-        if (!Global.CODEX_TOOLTIP_MODE) tooltip.addTitle("Clandestine Harvesting Syndicate");
-        tooltip.addPara(
-            "Operating out of the underbelly of colonial population centers or subterranean medical complexes, a powerful criminal cartel or unregulated corporate conglomerate runs a massive, high-volume biological processing grid. Driven by off-world black-market demand for transplant tissues, neural tissue, and vat-grown clone organs, the facility funnels a steady stream of illegal bio-cargo into smuggling routes while exploiting colonial labor.",
-            10f
-        );
-
-        tooltip.addSectionHeading("Syndicate Exploitation & Black-Market Trade", Alignment.MID, 10f);
+        SynergyTooltip.title(tooltip, "Clandestine Harvesting Syndicate", market);
+        SynergyTooltip.description(tooltip, market,
+            "A criminal syndicate runs an organ harvesting operation out of the back rooms and clinics of $planet, shipping tissue and cloned organs off-world through the port. The money is good. The people who keep disappearing are another matter.");
 
         int scale = getScaleValue();
-        tooltip.addPara("Harvested Organs production: %s", 10f,
-            Misc.getPositiveHighlightColor(),
-            "+" + scale + " (supplied by a working Spaceport or Megaport, scales with colony size)"
-        );
-
-        tooltip.addPara("Colony stability: %s", 5f,
-            Misc.getNegativeHighlightColor(),
-            "" + (int) STABILITY_PENALTY
-        );
-
+        SynergyTooltip.effect(tooltip, "%s harvested organs production (Spaceport, Megaport; based on colony size)", "+" + scale);
+        SynergyTooltip.effect(tooltip, "%s stability", SynergyTooltip.signed(STABILITY_PENALTY));
         if (market != null && market.getSize() >= 3) {
-            tooltip.addPara("Colony growth (mysterious disappearances): %s", 5f,
-                Misc.getNegativeHighlightColor(),
-                "-" + (int) (GROWTH_PENALTY_PER_SIZE * (market.getSize() - 2)) + " (5 for each colony size above 2)"
-            );
+            SynergyTooltip.effect(tooltip, "%s population growth (%s for each colony size above 2)",
+                "-" + (int) (GROWTH_PENALTY_PER_SIZE * (market.getSize() - 2)), "-" + (int) GROWTH_PENALTY_PER_SIZE);
         } else {
-            tooltip.addPara("Colony growth (mysterious disappearances): %s", 5f,
-                Misc.getNegativeHighlightColor(),
-                "-5 for each colony size above 2, from size 3"
-            );
+            SynergyTooltip.effect(tooltip, "%s population growth for each colony size above 2", "-" + (int) GROWTH_PENALTY_PER_SIZE);
         }
-
-        tooltip.addSectionHeading("Unwanted Attention", Alignment.MID, 10f);
-
-        tooltip.addPara(
-            "Whispers through encrypted comms channels suggest that profiting from these illicit bio-operations will inevitably draw dangerous scrutiny from deep space.",
-            10f
-        );
+        SynergyTooltip.text(tooltip,
+            "Rumours on encrypted channels say that profiting from this trade will draw dangerous attention from deep space.");
     }
 
     @Override

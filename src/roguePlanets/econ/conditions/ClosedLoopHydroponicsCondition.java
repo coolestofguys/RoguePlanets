@@ -7,7 +7,6 @@ import com.fs.starfarer.api.campaign.econ.MutableCommodityQuantity;
 import com.fs.starfarer.api.impl.campaign.econ.BaseMarketConditionPlugin;
 import com.fs.starfarer.api.impl.campaign.ids.Commodities;
 import com.fs.starfarer.api.impl.campaign.ids.Industries;
-import com.fs.starfarer.api.ui.Alignment;
 import com.fs.starfarer.api.ui.TooltipMakerAPI;
 import com.fs.starfarer.api.util.IntervalUtil;
 import com.fs.starfarer.api.util.Misc;
@@ -105,29 +104,12 @@ public class ClosedLoopHydroponicsCondition extends BaseMarketConditionPlugin {
     }
 
     private void createTooltipBody(TooltipMakerAPI tooltip, boolean expanded) {
-        if (!Global.CODEX_TOOLTIP_MODE) tooltip.addTitle("Closed-loop Hydroponic Matrix");
-        tooltip.addPara(
-            "Equipped with hydroponic arrays, moisture recyclers, and advanced atmospheric scrubbers, a colony on this planet operates on a self-sustaining biological loop that entirely eliminates local food demand.",
-            10f
-        );
+        SynergyTooltip.title(tooltip, "Closed-loop Hydroponic Matrix", market);
+        SynergyTooltip.description(tooltip, market,
+            "A colony on $planet can run on sealed hydroponic farms and recyclers that turn its waste back into food, so it never needs to import any. Keeping the seals and filters working is expensive.");
 
-        tooltip.addSectionHeading("Colonial Effects", Alignment.MID, 10f);
-
-        tooltip.addPara("Colony food demand: %s", 10f,
-            Misc.getPositiveHighlightColor(),
-            "0 (Demand completely eliminated)"
-        );
-
-        tooltip.addPara("Population & Infrastructure upkeep: %s", 5f,
-            Misc.getNegativeHighlightColor(),
-            "×2.0 (Doubled due to maintenance on sealed bio-recyclers)"
-        );
-
-        tooltip.addPara(
-            "High-density subterranean growth chambers continually convert waste biomass into caloric staples, allowing dense populations to survive on hostile or arid worlds completely insulated from interstellar supply disruption.",
-            Misc.getGrayColor(),
-            10f
-        );
+        SynergyTooltip.effect(tooltip, "Food demand reduced to %s", "0");
+        SynergyTooltip.effect(tooltip, "%s upkeep (Population & Infrastructure)", SynergyTooltip.mult(POP_UPKEEP_MULT));
     }
 
     @Override

@@ -32,3 +32,4 @@ trash_king,Trash King,roguePlanets.econ.conditions.TrashKingCondition,FALSE,TRUE
 ice_locked_seas,Ice-Locked Seas,roguePlanets.econ.conditions.IceLockedSeasCondition,FALSE,TRUE,FALSE,32,graphics/icons/markets/ice_locked_seas.png,"show_in_codex, codex_unlockable"
 protoplanetary_disk,Protoplanetary Disk,roguePlanets.econ.conditions.ProtoplanetaryDiskCondition,FALSE,TRUE,FALSE,34,graphics/icons/markets/protoplanetary_disk.png,"show_in_codex, codex_unlockable"
 ember_fall,Ember Fall,roguePlanets.econ.conditions.EmberFallCondition,FALSE,TRUE,FALSE,200,graphics/icons/markets/ember_fall.png,"show_in_codex, codex_unlockable"
+diamond_rain,Diamond Rain,roguePlanets.econ.conditions.DiamondRainCondition,FALSE,TRUE,FALSE,39,graphics/icons/markets/diamond_rain.png,"show_in_codex, codex_unlockable"

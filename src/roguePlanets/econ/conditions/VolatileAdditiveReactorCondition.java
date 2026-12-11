@@ -72,38 +72,25 @@ public class VolatileAdditiveReactorCondition extends BaseMarketConditionPlugin 
     }
 
     private void createTooltipBody(TooltipMakerAPI tooltip, boolean expanded) {
-        if (!Global.CODEX_TOOLTIP_MODE) tooltip.addTitle("Volatile Additive Reactor");
-        tooltip.addPara(
-            "Veins of a pale crystalline mineral run through this world's crust. Nothing else known will hold a fuel additive this volatile in check: lined with it, a reactor can run refinery output straight into the fuel plant and dose it with an unstable additive that lets a drive burn harder than any regulated mixture. The additive is nowhere near sectorwide fuel compliance, so it can only be used locally. But the crystal only holds while its calibration is watched around the clock. Let that attention slip for even a moment, and the process turns extremely violent.",
-            10f);
+        SynergyTooltip.title(tooltip, "Volatile Additive Reactor", market);
+        SynergyTooltip.description(tooltip, market,
+            "Veins of a pale crystal run through the crust of $planet. Lined with it, a reactor can dose refinery output with a fuel additive far too unstable to use anywhere else, and drives running on it burn noticeably hotter. The crystal only holds while it is watched around the clock. If that attention slips, the reactor fails, violently.");
 
-        SynergyTooltip.heading(tooltip, "Additive Reactor Status");
-
-        if (SynergyTooltip.isColonized(market)) {
-            if (meltdown()) {
-                SynergyTooltip.status(tooltip, "Additive Reactor", false, "MELTDOWN IN PROGRESS");
-                tooltip.addPara("Hazard rating: %s", 5f, Misc.getNegativeHighlightColor(), "+100%");
-                SynergyTooltip.note(tooltip,
-                    "Every industry on the planet is disrupted until the reactor is brought back under control.");
-            } else if (refiningOk() && fuelOk()) {
-                SynergyTooltip.status(tooltip, "Additive Reactor", true, "OPERATIONAL");
-                tooltip.addPara("Burn level of %s fleets in this system: %s", 5f,
-                    Misc.getPositiveHighlightColor(), "this colony's faction's", "+2");
-                SynergyTooltip.note(tooltip,
-                    "Stacks with Nav Buoys, but not with another Volatile Additive Reactor in the same system. "
-                    + "If Refining or Fuel Production is ever disrupted or shut down, the reactor melts down and disrupts every industry on the planet for 180 days, with +100% hazard while it lasts.");
-            } else {
-                SynergyTooltip.status(tooltip, "Additive Reactor", false, "INACTIVE (Requires Refining & Fuel Production)");
-                SynergyTooltip.note(tooltip,
-                    "Running both a Refining and a Fuel Production industry starts the reactor. Beware: a disruption to either one, or shutting either one down, causes a meltdown.");
-            }
-            SynergyTooltip.prerequisiteHeader(tooltip);
-            SynergyTooltip.prerequisite(tooltip, "Refining", refiningOk());
-            SynergyTooltip.prerequisite(tooltip, "Fuel Production", fuelOk());
-        } else {
-            SynergyTooltip.uncolonized(tooltip, "Reactor Potential",
-                "When colonized with both Refining and Fuel Production, the colony owner's fleets in this system gain +2 burn. If either industry is disrupted or shut down, the reactor melts down and disrupts every industry on the planet for 180 days.");
+        boolean colonized = SynergyTooltip.isColonized(market);
+        boolean melting = colonized && meltdown();
+        SynergyTooltip.section(tooltip, "Additive Reactor Status");
+        if (melting) SynergyTooltip.status(tooltip, "Additive Reactor", false, "MELTDOWN IN PROGRESS");
+        else SynergyTooltip.status(tooltip, "Additive Reactor", colonized && refiningOk() && fuelOk());
+        if (melting) {
+            SynergyTooltip.text(tooltip, "Every industry on the planet is disrupted until the reactor is brought back under control.");
+            SynergyTooltip.effect(tooltip, "%s hazard rating", SynergyTooltip.pct(MELTDOWN_HAZARD));
         }
+        SynergyTooltip.effect(tooltip, "%s burn level for fleets of this colony's faction in this system",
+            SynergyTooltip.signed(BURN_BONUS));
+        SynergyTooltip.text(tooltip, "Stacks with Nav Buoys, but not with another Volatile Additive Reactor in the same system.");
+        SynergyTooltip.effect(tooltip, "If Refining or Fuel Production is ever disrupted or shut down, the reactor melts down: every industry on the planet is disrupted for %s days, with %s hazard rating while it lasts.",
+            "" + (int) MELTDOWN_DAYS, SynergyTooltip.pct(MELTDOWN_HAZARD));
+        SynergyTooltip.prerequisites(tooltip, "Refining", colonized && refiningOk(), "Fuel Production", colonized && fuelOk());
     }
 
     @Override

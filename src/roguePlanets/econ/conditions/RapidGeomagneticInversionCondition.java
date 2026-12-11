@@ -3,7 +3,6 @@ package roguePlanets.econ.conditions;
 import com.fs.starfarer.api.campaign.econ.MarketAPI;
 import com.fs.starfarer.api.Global;
 import com.fs.starfarer.api.impl.campaign.econ.BaseMarketConditionPlugin;
-import com.fs.starfarer.api.ui.Alignment;
 import com.fs.starfarer.api.ui.TooltipMakerAPI;
 import com.fs.starfarer.api.util.Misc;
 
@@ -89,40 +88,20 @@ public class RapidGeomagneticInversionCondition extends BaseMarketConditionPlugi
     }
 
     private void createTooltipBody(TooltipMakerAPI tooltip, boolean expanded) {
-        if (!Global.CODEX_TOOLTIP_MODE) tooltip.addTitle("Rapid Geomagnetic Inversion");
+        SynergyTooltip.title(tooltip, "Rapid Geomagnetic Inversion", market);
+        SynergyTooltip.description(tooltip, market,
+            "The magnetic poles of $planet flip every month. While the field is reversing, the surface is battered by electrical storms and radiation. Once it settles, the shielding is strong enough to make the planet unusually safe.");
 
-        tooltip.addPara(
-            "A hyper-dense core drives rapid, monthly geomagnetic pole reversals across this world. Mid-inversion, the failing magnetosphere exposes surface infrastructure to devastating electrical surges and ionizing storms. When the field locks into alignment, the enhanced shielding creates an eerie, pristine calm that neutralizes environmental hazards.",
-            10f
-        );
-
-        tooltip.addSectionHeading("Planetary Cycle", Alignment.MID, 10f);
-
-        boolean isSurge = isInversionSurgePhase();
-        if (isSurge) {
-            tooltip.addPara("Current Phase: %s", 10f,
-                Misc.getNegativeHighlightColor(),
-                "Mid-Inversion Surge (+100% Hazard Rating)"
-            );
-            tooltip.addPara("Next Month: %s", 5f,
-                Misc.getPositiveHighlightColor(),
-                "Locked Field Alignment (up to -100% Hazard Rating, never below 0%)"
-            );
+        String surge = SynergyTooltip.pct(HAZARD_SURGE);
+        String calm = SynergyTooltip.pct(HAZARD_CALM);
+        if (isInversionSurgePhase()) {
+            SynergyTooltip.effect(tooltip, "%s hazard rating this month, during the inversion surge", surge);
+            SynergyTooltip.effect(tooltip, "Next month the field locks into alignment: up to %s hazard rating, never below zero.", calm);
         } else {
-            tooltip.addPara("Current Phase: %s", 10f,
-                Misc.getPositiveHighlightColor(),
-                "Locked Field Alignment (up to -100% Hazard Rating, never below 0%)"
-            );
-            tooltip.addPara("Next Month: %s", 5f,
-                Misc.getNegativeHighlightColor(),
-                "Mid-Inversion Surge (+100% Hazard Rating)"
-            );
+            SynergyTooltip.effect(tooltip, "Up to %s hazard rating this month while the field is locked in alignment, never below zero", calm);
+            SynergyTooltip.effect(tooltip, "Next month brings the inversion surge: %s hazard rating.", surge);
         }
-
-        tooltip.addPara(
-            "The cycle shifts at the start of each standard Sector month as convective molten currents inside the planetary dynamo destabilize and reform.",
-            Misc.getGrayColor(),
-            10f
-        );
+        SynergyTooltip.text(tooltip,
+            "The cycle shifts at the start of each month as convective molten currents inside the planetary dynamo destabilize and reform.");
     }
 }

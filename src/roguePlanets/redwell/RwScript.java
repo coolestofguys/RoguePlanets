@@ -61,6 +61,7 @@ public class RwScript implements EveryFrameScript {
         }
         foldSensors();
         try { RwGentledGuard.ensure(); } catch (Throwable t) { }
+        try { RwFleets.keepPicketCalm(); } catch (Throwable t) { }
         if (Global.getSector().isPaused()) return;
 
         try {

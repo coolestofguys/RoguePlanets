@@ -7,7 +7,6 @@ import com.fs.starfarer.api.campaign.econ.MutableCommodityQuantity;
 import com.fs.starfarer.api.impl.campaign.econ.BaseMarketConditionPlugin;
 import com.fs.starfarer.api.impl.campaign.ids.Commodities;
 import com.fs.starfarer.api.impl.campaign.ids.Industries;
-import com.fs.starfarer.api.ui.Alignment;
 import com.fs.starfarer.api.ui.TooltipMakerAPI;
 import com.fs.starfarer.api.util.IntervalUtil;
 import com.fs.starfarer.api.util.Misc;
@@ -109,28 +108,13 @@ public class MegalithicOutcropsCondition extends BaseMarketConditionPlugin {
     }
 
     private void createTooltipBody(TooltipMakerAPI tooltip, boolean expanded) {
-        if (!Global.CODEX_TOOLTIP_MODE) tooltip.addTitle("Megalithic Outcrops");
-        tooltip.addPara(
-            "Colossal monolithic mineral protrusions and exposed crystalline ridges jut miles high through the planetary crust. Rather than requiring extensive subterranean shaft excavation, deep core extraction, or hazardous tectonic tunneling, vast seams of rich raw metallics and concentrated ore sit openly exposed across surface plains, accessible to surface strip-crawlers with unprecedented ease.",
-            10f
-        );
+        SynergyTooltip.title(tooltip, "Megalithic Outcrops", market);
+        SynergyTooltip.description(tooltip, market,
+            "Huge ridges of exposed ore rise straight out of the ground on $planet. Mining here needs no deep shafts, only surface crawlers, and costs almost nothing to run.");
 
-        tooltip.addSectionHeading("Surface Extraction Advantages", Alignment.MID, 10f);
-
-        tooltip.addPara("Mining industry upkeep: %s", 10f,
-            Misc.getPositiveHighlightColor(),
-            "-100%"
-        );
-
-        tooltip.addPara("Mining Heavy Machinery demand: %s", 5f,
-            Misc.getPositiveHighlightColor(),
-            "" + (int) DEMAND_REDUCTION
-        );
-
-        tooltip.addPara("Mining Recreational Drugs demand: %s", 5f,
-            Misc.getPositiveHighlightColor(),
-            "" + (int) DEMAND_REDUCTION
-        );
+        SynergyTooltip.effect(tooltip, "%s upkeep (Mining)", "-100%");
+        SynergyTooltip.effect(tooltip, "%s heavy machinery demand (Mining)", SynergyTooltip.signed(DEMAND_REDUCTION));
+        SynergyTooltip.effect(tooltip, "%s recreational drugs demand (Mining)", SynergyTooltip.signed(DEMAND_REDUCTION));
     }
 
     @Override

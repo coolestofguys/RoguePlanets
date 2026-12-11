@@ -7,7 +7,6 @@ import com.fs.starfarer.api.campaign.econ.Industry;
 import com.fs.starfarer.api.combat.MutableStat;
 import com.fs.starfarer.api.impl.campaign.econ.BaseMarketConditionPlugin;
 import com.fs.starfarer.api.impl.campaign.ids.Industries;
-import com.fs.starfarer.api.ui.Alignment;
 import com.fs.starfarer.api.ui.TooltipMakerAPI;
 import com.fs.starfarer.api.util.IntervalUtil;
 import com.fs.starfarer.api.util.Misc;
@@ -145,53 +144,24 @@ public class SmugglersHavenCondition extends BaseMarketConditionPlugin {
     }
 
     private void createTooltipBody(TooltipMakerAPI tooltip, boolean expanded) {
-        if (!Global.CODEX_TOOLTIP_MODE) tooltip.addTitle("Smugglers' Haven");
-        tooltip.addPara(
-            "Tucked away beneath the shifting dunes and scorched canyons of this world lies a sprawling, lawless trading hub where outlaws, scavengers, and rogue traders broker unsanctioned deals. When paired with high-volume manufacturing and an open commercial bazaar, the settlement thrives as an autonomous freebooter haven where black-market cartels self-regulate, preventing the lawlessness of open commerce and free ports from destabilizing local authority.",
-            10f
-        );
+        SynergyTooltip.title(tooltip, "Smugglers' Haven", market);
+        SynergyTooltip.description(tooltip, market,
+            "Under the dunes and canyons of $planet is a lawless market where outlaws, scavengers and rogue traders do their business. Given real industry and open commerce, it runs itself, and the cartels keep order better than any official could.");
 
-        boolean colonized = isColonized();
-        boolean active = isSynergyActive();
-        boolean commerce = isCommerceActive();
-        boolean heavyIndustry = isHeavyIndustryActive();
-
-        tooltip.addSectionHeading("Black-Market Haven Status", Alignment.MID, 10f);
-
-        if (colonized) {
-            if (active) {
-                float nullified = calculatePenaltiesToNullify();
-                tooltip.addPara("Smugglers' Hub: %s", 10f,
-                    Misc.getPositiveHighlightColor(),
-                    "OPERATIONAL (Commerce & Heavy Industry Synchronized)"
-                );
-                tooltip.addPara("Player Tariffs on Commerce: %s", 5f,
-                    Misc.getPositiveHighlightColor(),
-                    "-75% (Reduced to 7.5% effective tariff)"
-                );
-                tooltip.addPara("Free Port & Commerce Stability Penalties: %s", 5f,
-                    Misc.getPositiveHighlightColor(),
-                    nullified > 0 ? "NULLIFIED (+" + (int)nullified + " Stability Compensation)" : "NULLIFIED (No Active Penalties)"
-                );
-            } else {
-                tooltip.addPara("Smugglers' Hub: %s", 10f,
-                    Misc.getNegativeHighlightColor(),
-                    "INACTIVE (Requires Commerce & Heavy Industry / Orbital Works)"
-                );
-                tooltip.addPara(
-                    "Establishing both functional Commerce and Heavy Industry or Orbital Works activates the outpost's underworld trade networks, cutting local commerce tariffs by 75% and completely nullifying stability penalties from Free Port status and Commerce.",
-                    Misc.getGrayColor(),
-                    5f
-                );
-            }
-
-            SynergyTooltip.prerequisiteHeader(tooltip);
-            SynergyTooltip.prerequisite(tooltip, "Commerce Industry", commerce);
-            SynergyTooltip.prerequisite(tooltip, "Heavy Industry or Orbital Works", heavyIndustry);
-        } else {
-            SynergyTooltip.uncolonized(tooltip, "Outlaw Frontier Potential",
-                "When colonized and developed with both Commerce and Heavy Industry or Orbital Works, this lawless trade post slashes player tariffs by 75% and cancels all stability penalties associated with Commerce and Free Port operations.");
+        boolean col = isColonized();
+        boolean on = col && isSynergyActive();
+        SynergyTooltip.section(tooltip, "Black-Market Haven");
+        SynergyTooltip.status(tooltip, "Smugglers' Hub", on);
+        SynergyTooltip.effect(tooltip, "%s tariffs for you at this colony, down to %s",
+            SynergyTooltip.pct(TARIFF_MULT - 1f), "7.5%");
+        SynergyTooltip.effect(tooltip, "Stability penalties from Commerce and Free Port status are %s",
+            "cancelled");
+        if (on) {
+            float nullified = calculatePenaltiesToNullify();
+            if (nullified > 0) SynergyTooltip.effect(tooltip, "%s stability, cancelling those penalties", "+" + (int) nullified);
         }
+        SynergyTooltip.prerequisites(tooltip, "Commerce", col && isCommerceActive(),
+            "Heavy Industry or Orbital Works", col && isHeavyIndustryActive());
     }
 
     @Override

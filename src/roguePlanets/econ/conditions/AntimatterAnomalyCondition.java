@@ -8,7 +8,6 @@ import com.fs.starfarer.api.campaign.listeners.EconomyTickListener;
 import com.fs.starfarer.api.impl.campaign.econ.BaseMarketConditionPlugin;
 import com.fs.starfarer.api.impl.campaign.ids.Commodities;
 import com.fs.starfarer.api.impl.campaign.ids.Submarkets;
-import com.fs.starfarer.api.ui.Alignment;
 import com.fs.starfarer.api.ui.TooltipMakerAPI;
 import com.fs.starfarer.api.util.Misc;
 
@@ -99,27 +98,22 @@ public class AntimatterAnomalyCondition extends BaseMarketConditionPlugin implem
     }
 
     private void createTooltipBody(TooltipMakerAPI tooltip, boolean expanded) {
-        if (!Global.CODEX_TOOLTIP_MODE) tooltip.addTitle("Antimatter Anomaly");
-        tooltip.addPara(
-            "A pocket of primordial quantum asymmetry lies close beneath the surface of this world, where exotic particle reactions continuously release trace antimatter. The flux is easy to harvest and ideal for topping up fuel tanks, but it cannot be refined or contained in quantity, so it will never support the production of antimatter fuel canisters for trade.",
-            10f
-        );
+        SynergyTooltip.title(tooltip, "Antimatter Anomaly", market);
+        SynergyTooltip.description(tooltip, market,
+            "Exotic particle reactions just below the surface of $planet release a steady trickle of antimatter. It is easy enough to collect for topping up fuel tanks, but there is too little of it, and it is too unstable, to refine into fuel for sale.");
 
-        tooltip.addSectionHeading("Refueling Flux", Alignment.MID, 10f);
-
-        tooltip.addPara("Fuel delivered to local storage each month:", 10f);
-        tooltip.addPara("Colony size 3: %s", 3f, Misc.getPositiveHighlightColor(), "+100");
-        tooltip.addPara("Colony size 4: %s", 2f, Misc.getPositiveHighlightColor(), "+200");
-        tooltip.addPara("Colony size 5: %s", 2f, Misc.getPositiveHighlightColor(), "+300");
-        tooltip.addPara("Colony size 6 or larger: %s", 2f, Misc.getPositiveHighlightColor(), "+400");
-
-        if (market != null && market.getSize() > 0) {
-            float now = fuelForSize(market.getSize());
-            tooltip.addPara("Current monthly delivery to storage: %s", 8f,
-                Misc.getHighlightColor(),
-                (now > 0f ? (int) now + " fuel" : "none (the colony is too small)")
-            );
+        int low = (int) fuelForSize(MIN_SIZE);
+        int high = (int) fuelForSize(MAX_SIZE);
+        boolean producing = SynergyTooltip.isColonized(market) && fuelForSize(market.getSize()) > 0f;
+        if (producing) {
+            SynergyTooltip.effect(tooltip, "%s fuel delivered to local storage each month (based on colony size)",
+                "+" + (int) fuelForSize(market.getSize()));
+        } else {
+            SynergyTooltip.effect(tooltip, "%s to %s fuel delivered to local storage each month (based on colony size)",
+                "+" + low, "+" + high);
         }
+        SynergyTooltip.effect(tooltip, "%s fuel at colony size %s, and %s more for each size above that, up to %s at size %s or larger.",
+            "+" + low, "" + MIN_SIZE, "+" + (int) FUEL_PER_STEP, "+" + high, "" + MAX_SIZE);
     }
 
     @Override

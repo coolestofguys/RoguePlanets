@@ -6,7 +6,6 @@ import com.fs.starfarer.api.Global;
 import com.fs.starfarer.api.impl.campaign.econ.BaseMarketConditionPlugin;
 import com.fs.starfarer.api.impl.campaign.ids.Industries;
 import com.fs.starfarer.api.impl.campaign.ids.Stats;
-import com.fs.starfarer.api.ui.Alignment;
 import com.fs.starfarer.api.ui.TooltipMakerAPI;
 import com.fs.starfarer.api.util.IntervalUtil;
 import com.fs.starfarer.api.util.Misc;
@@ -137,56 +136,28 @@ public class VacationParadiseResortCondition extends BaseMarketConditionPlugin {
     }
 
     private void createTooltipBody(TooltipMakerAPI tooltip, boolean expanded) {
-        if (!Global.CODEX_TOOLTIP_MODE) tooltip.addTitle("Vacation Paradise & Resort");
-        tooltip.addPara(
-            "Basking in pristine natural beauty, picturesque coastlines, and exotic local spices, this world can be changed into an elite sector-wide holiday retreat. Sprawling luxury hotels, vibrant commercial promenades, and serene getaways draw wealthy travelers from core and rim worlds alike. Because open civilian resort enclaves dominate the terrain, conventional ground defense operations are completely unviable.",
-            10f
-        );
+        SynergyTooltip.title(tooltip, "Vacation Paradise & Resort", market);
+        SynergyTooltip.description(tooltip, market,
+            "With its beaches, coastlines and spices, $planet could become a holiday destination for the wealthy of the whole sector. A resort world has no room for military installations, though, and tourists don't come back to a place with bad reviews.");
 
         boolean colonized = isColonized();
-        boolean active = isResortActive();
-        boolean food = isFoodProductionActive();
-        boolean commerce = isCommerceActive();
-
-        tooltip.addSectionHeading("Resort Review Board", Alignment.MID, 10f);
-
+        boolean on = colonized && isResortActive();
+        String per = "+" + Math.round(INCOME_PER_STABILITY * 100f) + "%";
+        SynergyTooltip.section(tooltip, "Resort Review Board");
+        SynergyTooltip.status(tooltip, "Resort Operations", on, on ? "OPEN" : "SUSPENDED");
+        SynergyTooltip.effect(tooltip, "%s colony income for each point of stability above 5, and the same penalty for each point below", per);
+        SynergyTooltip.effect(tooltip, "%s ground defense strength", SynergyTooltip.mult(0f));
         if (colonized) {
             int stability = getStabilityValue();
             int diff = getStabilityDiff();
-
-            tooltip.addPara("Sector Resort Review: %s", 10f,
-                getRatingColor(stability),
-                getRatingReviewText(stability)
-            );
-
-            if (active) {
-                tooltip.addPara("Colony ground defenses: %s", 5f,
-                    Misc.getNegativeHighlightColor(),
-                    "0x (Demilitarized Resort Sanctuary)"
-                );
-                tooltip.addPara("Tourism Revenue: %s", 5f,
-                    diff >= 0 ? Misc.getPositiveHighlightColor() : Misc.getNegativeHighlightColor(),
-                    (diff >= 0 ? "+" : "") + Math.round(diff * INCOME_PER_STABILITY * 100f) + "%"
-                );
-            } else {
-                tooltip.addPara("Resort Operations: %s", 5f,
-                    Misc.getNegativeHighlightColor(),
-                    "SUSPENDED (Prerequisites Incomplete)"
-                );
-                tooltip.addPara(
-                    "To open to sector tourism, the colony requires active food production (Farming or Aquaculture) paired with an operational Commerce industry.",
-                    Misc.getGrayColor(),
-                    5f
-                );
+            SynergyTooltip.effect(tooltip, "Sector resort review: %s", getRatingReviewText(stability));
+            if (on) {
+                SynergyTooltip.effect(tooltip, "%s colony income from tourism at the current stability",
+                    (diff >= 0 ? "+" : "") + Math.round(diff * INCOME_PER_STABILITY * 100f) + "%");
             }
-
-            SynergyTooltip.prerequisiteHeader(tooltip);
-            SynergyTooltip.prerequisite(tooltip, "Farming or Aquaculture", food);
-            SynergyTooltip.prerequisite(tooltip, "Commerce Industry", commerce);
-        } else {
-            SynergyTooltip.uncolonized(tooltip, "Resort Potential",
-                "When colonized with active food production (Farming or Aquaculture) and a Commerce hub, this world becomes a demilitarized tourist haven, whose colony income scales with its 1/10 to 10/10 Sector Review Rating based on colony stability.");
         }
+        SynergyTooltip.prerequisites(tooltip, "Farming or Aquaculture", colonized && isFoodProductionActive(),
+            "Commerce", colonized && isCommerceActive());
     }
 
     @Override

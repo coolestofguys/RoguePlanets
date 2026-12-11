@@ -86,15 +86,12 @@ public class FragileBiosphereCondition extends BaseMarketConditionPlugin {
     }
 
     private void createTooltipBody(TooltipMakerAPI tooltip, boolean expanded) {
-        if (!Global.CODEX_TOOLTIP_MODE) tooltip.addTitle("Fragile Biosphere");
-        tooltip.addPara(
-            "The world's hyper-delicate planetary ecosystem can bear only the lightest touch. Its custodians permit a single "
-            + "industry on the surface, and nothing more.",
-            10f
-        );
-        tooltip.addPara("%s hazard rating.", 10f, Misc.getPositiveHighlightColor(), "-10%");
-        tooltip.addPara("Maximum industries: %s, whatever the colony's size. Structures are not affected.", 10f,
-            Misc.getHighlightColor(), "" + MAX_INDUSTRIES);
+        SynergyTooltip.title(tooltip, "Fragile Biosphere", market);
+        SynergyTooltip.description(tooltip, market,
+            "The ecosystem of $planet can only bear the lightest touch. Its custodians allow a single industry on the surface, and nothing more.");
+        SynergyTooltip.effect(tooltip, "%s hazard rating", "-10%");
+        SynergyTooltip.effect(tooltip, "Maximum number of industries set to %s, whatever the colony's size (structures are not affected)",
+            "" + MAX_INDUSTRIES);
     }
 
     @Override

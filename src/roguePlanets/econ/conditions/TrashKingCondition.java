@@ -412,16 +412,16 @@ public class TrashKingCondition extends BaseMarketConditionPlugin implements Mar
         return (v > 0 ? "+" : "") + (Math.round(v * 10f) / 10f == Math.round(v) ? String.valueOf(Math.round(v)) : String.valueOf(Math.round(v * 10f) / 10f)) + unit;
     }
 
-    /** Pairs of {text, "good" or "bad"} for what a decree does. */
+    /** The decree's effects as {value, stat} pairs, worded like the game's own effect lines ("+2", "stability"). */
     private static List<String[]> effectLines(Decree d) {
         List<String[]> out = new ArrayList<String[]>();
-        if (d.stability != 0f) out.add(new String[] {signed(d.stability, " stability"), d.stability > 0 ? "good" : "bad"});
-        if (d.accessibility != 0f) out.add(new String[] {signed(d.accessibility * 100f, "% accessibility"), d.accessibility > 0 ? "good" : "bad"});
-        if (d.hazard != 0f) out.add(new String[] {signed(d.hazard * 100f, "% hazard rating"), d.hazard < 0 ? "good" : "bad"});
-        if (d.incomePercent != 0f) out.add(new String[] {signed(d.incomePercent, "% colony income"), d.incomePercent > 0 ? "good" : "bad"});
-        if (d.groundMult != 1f) out.add(new String[] {"ground defenses x" + d.groundMult, d.groundMult > 1f ? "good" : "bad"});
-        if (d.upkeepMult != 1f) out.add(new String[] {"colony upkeep x" + d.upkeepMult, d.upkeepMult < 1f ? "good" : "bad"});
-        if (d.growth != 0f) out.add(new String[] {signed(d.growth, " colony growth"), d.growth > 0 ? "good" : "bad"});
+        if (d.stability != 0f) out.add(new String[] {signed(d.stability, ""), "stability"});
+        if (d.accessibility != 0f) out.add(new String[] {signed(d.accessibility * 100f, "%"), "accessibility"});
+        if (d.hazard != 0f) out.add(new String[] {signed(d.hazard * 100f, "%"), "hazard rating"});
+        if (d.incomePercent != 0f) out.add(new String[] {signed(d.incomePercent, "%"), "colony income"});
+        if (d.groundMult != 1f) out.add(new String[] {SynergyTooltip.mult(d.groundMult), "ground defense strength"});
+        if (d.upkeepMult != 1f) out.add(new String[] {SynergyTooltip.mult(d.upkeepMult), "upkeep"});
+        if (d.growth != 0f) out.add(new String[] {signed(d.growth, ""), "population growth"});
         return out;
     }
 
@@ -449,55 +449,49 @@ public class TrashKingCondition extends BaseMarketConditionPlugin implements Mar
     }
 
     private void createTooltipBody(TooltipMakerAPI tooltip, boolean expanded) {
-        if (!Global.CODEX_TOOLTIP_MODE) tooltip.addTitle("Trash King");
-        tooltip.addPara(
-            "Nobody can say how long this person has lived alone on a wrecked world, sorting the wreckage into piles only they understand. "
-            + "They carry themselves with such certainty, and speak with such a commanding air, that everyone who arrives ends up respecting them, "
-            + "and then adoring them. Nobody remembers voting. They are simply the Trash King, and it has never occurred to anyone to argue.",
-            10f);
+        SynergyTooltip.title(tooltip, "Trash King", market);
+        SynergyTooltip.description(tooltip, market,
+            "Nobody knows how long this person has lived alone on $planet, sorting the wreckage into piles only they understand. They carry themselves with such certainty that everyone who arrives ends up respecting them, then adoring them. Nobody remembers voting. They are simply the Trash King.");
 
-        SynergyTooltip.heading(tooltip, "The Court");
+        String deposed = signed(DEPOSED_STABILITY, "");
+        String deposedAccess = signed(DEPOSED_ACCESSIBILITY * 100f, "%");
 
         if (!SynergyTooltip.isColonized(market)) {
-            SynergyTooltip.uncolonized(tooltip, "Potential",
-                "A colony here is ruled by the Trash King from the day it is founded. They announce a new decree every few months, each with a good side and a bad side, some mild and some wild. "
-                + "Replacing them with one of your own administrators has lasting consequences.");
+            SynergyTooltip.effect(tooltip, "A colony here is ruled by the Trash King from the day it is founded, and a new decree comes every %s to %s days, each with a good side and a bad side, some mild and some wild.",
+                "" + DECREE_MIN_DAYS, "" + DECREE_MAX_DAYS);
+            SynergyTooltip.text(tooltip, "Replacing them with one of your own administrators has lasting consequences.");
             return;
         }
 
         PersonAPI king = kingOf(market);
         String state = stateOf(market);
         if (king == null || state == null) {
-            tooltip.addPara("The ruler is on their way.", 5f, Misc.getGrayColor());
+            SynergyTooltip.text(tooltip, "The ruler is on their way.");
             return;
         }
         String name = titleOf(king) + " " + king.getNameString();
 
         if (REIGNING.equals(state)) {
-            SynergyTooltip.status(tooltip, "Ruler", true, name);
+            SynergyTooltip.effect(tooltip, "Ruled by %s", name);
             Decree d = currentDecree();
             if (d != null) {
-                tooltip.addPara("Current decree: %s", 8f, d.wild ? Misc.getHighlightColor() : Misc.getTextColor(), d.name);
-                tooltip.addPara(d.quote, Misc.getGrayColor(), 3f);
-                for (String[] line : effectLines(d)) {
-                    tooltip.addPara(" - %s", 3f, "good".equals(line[1]) ? Misc.getPositiveHighlightColor() : Misc.getNegativeHighlightColor(), line[0]);
-                }
-                if (effectLines(d).isEmpty()) tooltip.addPara(" - %s", 3f, Misc.getGrayColor(), "nothing at all");
+                SynergyTooltip.effect(tooltip, "Current decree: %s", d.name);
+                tooltip.addPara(d.quote, Misc.getGrayColor(), SynergyTooltip.BULLET_PAD);
+                List<String[]> lines = effectLines(d);
+                for (String[] line : lines) SynergyTooltip.bullet(tooltip, "%s " + line[1], line[0]);
+                if (lines.isEmpty()) tooltip.addPara(SynergyTooltip.BULLET + "nothing at all", Misc.getGrayColor(), SynergyTooltip.BULLET_PAD);
             }
-            SynergyTooltip.note(tooltip,
+            SynergyTooltip.effect(tooltip,
                 "The ruler is the colony's administrator and never appears in your own list. Replacing them with one of your administrators makes them step aside: "
-                + "a Deposed King penalty of " + (int) DEPOSED_STABILITY + " stability and " + (int) (DEPOSED_ACCESSIBILITY * 100f) + "% accessibility builds up over "
-                + (int) GRACE_DAYS + " days. You can land at the colony in that time and call them back. After that they are gone for good and the penalty stays.");
+                + "a Deposed King penalty of %s stability and %s accessibility builds up over %s days. You can land at the colony in that time and call them back. After that they are gone for good and the penalty stays.",
+                deposed, deposedAccess, "" + (int) GRACE_DAYS);
         } else if (GRACE.equals(state)) {
-            SynergyTooltip.status(tooltip, "Ruler", false, name + " (stepped aside)");
             int left = Math.max(1, Math.round(mem(market).getFloat(K_GRACE)));
-            tooltip.addPara("Land at this colony within %s days to call them back.", 5f, Misc.getNegativeHighlightColor(), String.valueOf(left));
-            tooltip.addPara("Deposed King: %s stability, %s accessibility, growing stronger each day.", 5f, Misc.getNegativeHighlightColor(),
-                signed(DEPOSED_STABILITY, ""), signed(DEPOSED_ACCESSIBILITY * 100f, "%"));
+            SynergyTooltip.warning(tooltip, name + " has stepped aside. Land at this colony within " + left + " days to call them back.");
+            SynergyTooltip.effect(tooltip, "%s stability and %s accessibility (Deposed King), growing stronger each day", deposed, deposedAccess);
         } else {
-            SynergyTooltip.status(tooltip, "Ruler", false, name + " (gone for good)");
-            tooltip.addPara("Deposed King: %s stability, %s accessibility.", 5f, Misc.getNegativeHighlightColor(),
-                signed(DEPOSED_STABILITY, ""), signed(DEPOSED_ACCESSIBILITY * 100f, "%"));
+            SynergyTooltip.warning(tooltip, name + " is gone for good.");
+            SynergyTooltip.effect(tooltip, "%s stability and %s accessibility (Deposed King)", deposed, deposedAccess);
         }
     }
 

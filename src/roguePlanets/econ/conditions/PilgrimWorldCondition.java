@@ -126,47 +126,34 @@ public class PilgrimWorldCondition extends BaseMarketConditionPlugin {
     }
 
     private void createTooltipBody(TooltipMakerAPI tooltip, boolean expanded) {
-        if (!Global.CODEX_TOOLTIP_MODE) tooltip.addTitle("Pilgrim World");
-        tooltip.addPara(
-            "Long before the Collapse, pilgrims crossed the sector to walk this world's processional roads and pray at its shrines. "
-            + "The faithful still come, and they bring order and traffic wherever the work is done by human hands. "
-            + "Where machine minds are installed, they turn away.",
-            10f);
+        SynergyTooltip.title(tooltip, "Pilgrim World", market);
+        SynergyTooltip.description(tooltip, market,
+            "Long before the Collapse, pilgrims crossed the sector to walk the processional roads of $planet and pray at its shrines. The faithful still come, and they bring order and trade wherever the work is done by human hands. Where machine minds are installed, they turn away.");
 
-        SynergyTooltip.heading(tooltip, "Sanctity");
-
+        String perStab = "+" + Math.round(STABILITY_PER_INDUSTRY);
+        String perAccess = "+" + Math.round(ACCESSIBILITY_PER_INDUSTRY * 100f) + "%";
         if (SynergyTooltip.isColonized(market)) {
             int n = countIndustries();
             List<String> cores = coreSources();
             boolean broken = !cores.isEmpty();
-
-            SynergyTooltip.status(tooltip, "Sanctity", !broken,
-                broken ? "BROKEN (machine minds installed)" : "INTACT (no AI cores or AI administrator)");
-
-            tooltip.addPara("Working industries: %s", 5f, Misc.getHighlightColor(), String.valueOf(n));
-
+            String sign = broken ? "-" : "+";
             int stability = Math.round(n * STABILITY_PER_INDUSTRY);
             int access = Math.round(n * ACCESSIBILITY_PER_INDUSTRY * 100f);
+            SynergyTooltip.effect(tooltip, "%s stability (%s for each of %s functional industries)", sign + stability, sign + Math.round(STABILITY_PER_INDUSTRY), "" + n);
+            SynergyTooltip.effect(tooltip, "%s accessibility (%s for each of %s functional industries)", sign + access + "%",
+                sign + Math.round(ACCESSIBILITY_PER_INDUSTRY * 100f) + "%", "" + n);
             if (broken) {
-                tooltip.addPara("Stability: %s    Accessibility: %s", 3f, Misc.getNegativeHighlightColor(),
-                    "-" + stability, "-" + access + "%");
-                tooltip.addPara("Driving the pilgrims away:", 5f);
+                SynergyTooltip.warning(tooltip, "Machine minds are installed, so the pilgrims turn away and every bonus is a penalty:");
                 for (String source : cores) {
-                    tooltip.addPara(" - %s", 3f, Misc.getNegativeHighlightColor(), source);
+                    tooltip.addPara(SynergyTooltip.BULLET + source, SynergyTooltip.BULLET_PAD);
                 }
-            } else {
-                tooltip.addPara("Stability: %s    Accessibility: %s", 3f, Misc.getPositiveHighlightColor(),
-                    "+" + stability, "+" + access + "%");
             }
-
-            SynergyTooltip.note(tooltip,
-                "Each working industry gives +1 stability and +20% accessibility. Installing an AI core in any industry, "
-                + "or appointing an AI core administrator, turns every one of those bonuses into the same-sized penalty.");
         } else {
-            SynergyTooltip.uncolonized(tooltip, "Potential",
-                "A colony here earns +1 stability and +20% accessibility for every working industry, as long as no AI cores are installed and the administrator is not an AI core. "
-                + "If any are, the same amounts become penalties.");
+            SynergyTooltip.effect(tooltip, "%s stability for each functional industry", perStab);
+            SynergyTooltip.effect(tooltip, "%s accessibility for each functional industry", perAccess);
         }
+        SynergyTooltip.text(tooltip,
+            "Installing an AI core in any industry, or appointing an AI core administrator, turns each of these bonuses into the same-sized penalty.");
     }
 
     @Override

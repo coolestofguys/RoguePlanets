@@ -326,49 +326,27 @@ public class MagmaticAntimatterForgeCondition extends BaseMarketConditionPlugin 
     }
 
     private void createTooltipBody(TooltipMakerAPI tooltip, boolean expanded) {
-        if (!Global.CODEX_TOOLTIP_MODE) tooltip.addTitle("Magmatic Antimatter Forge");
-        tooltip.addPara(
-            "Anchored directly into active mantle convection currents and abyssal magma chambers, this scorching Hadean world harnesses extreme thermal and pressure differentials capable of pulverizing conventional metallurgy. When coupled with an active fuel production facility to inject supercritical antimatter streams directly into the foundries, industrial shipyards can forge hyper-dense alloy plating and relativistic structural lattices with unmatched structural integrity.",
-            10f
-        );
+        SynergyTooltip.title(tooltip, "Magmatic Antimatter Forge", market);
+        SynergyTooltip.description(tooltip, market,
+            "The mantle of $planet runs hot and close to the surface, enough to power forges no ordinary foundry could match. With antimatter fuel injected into the process, the shipyards here can build hulls to an unusually high standard.");
 
-        SynergyTooltip.heading(tooltip, "Forge Operational Status");
-
-        if (isColonized()) {
-            boolean operational = isForgeOperational() && isTargetGatheringPoint();
-
-            if (operational) {
-                SynergyTooltip.status(tooltip, "Forge Synchronization", true,
-                    "ONLINE (Heavy Industry & Fuel Production Synchronized)");
-                tooltip.addPara(
-                    "All faction custom production hulls ordered by the player and delivered to personal storage on this planet are guaranteed to be manufactured with %s.",
-                    5f,
-                    Misc.getPositiveHighlightColor(),
-                    "ZERO D-MODS"
-                );
-                tooltip.addPara("Supercritical Alloy Hardening probabilities per delivered hull:", 5f);
-                tooltip.addPara(" - %s chance for at least %s enhanced mods (2 S-mods + 2 built-in)", 3f, Misc.getHighlightColor(), "1%", "4");
-                tooltip.addPara(" - %s chance for at least %s enhanced mods (2 S-mods + 1 built-in)", 3f, Misc.getHighlightColor(), "11%", "3");
-                tooltip.addPara(" - %s chance for at least %s built-in S-mods", 3f, Misc.getHighlightColor(), "33%", "2");
-                tooltip.addPara(" - %s chance for at least %s built-in S-mod", 3f, Misc.getHighlightColor(), "60%", "1");
-                tooltip.addPara(" - %s chance for zero upgrades", 3f, Misc.getGrayColor(), "40%");
-            } else {
-                SynergyTooltip.status(tooltip, "Forge Synchronization", false,
-                    isForgeOperational()
-                        ? "OFFLINE (This colony is not the production delivery point)"
-                        : "OFFLINE (Requires Heavy Industry / Orbital Works & Fuel Production)");
-                SynergyTooltip.note(tooltip,
-                    "The magmatic forge requires active coupling between colonial heavy foundries and antimatter fuel injection channels to temper alloy lattices, and only tempers hulls from the player's custom production that are delivered to this colony.");
-            }
-
-            SynergyTooltip.prerequisiteHeader(tooltip);
-            SynergyTooltip.prerequisite(tooltip, "Heavy Industry or Orbital Works", isHeavyIndustryActive());
-            SynergyTooltip.prerequisite(tooltip, "Fuel Production", isFuelProductionActive());
-            SynergyTooltip.prerequisite(tooltip, "Set as the production delivery point", isTargetGatheringPoint());
-        } else {
-            SynergyTooltip.uncolonized(tooltip, "Forge Potential",
-                "When colonized with both Heavy Industry or Orbital Works and Fuel Production, all faction custom production hulls delivered to storage on this world are forged with zero D-mods and a chance of bonus S-mods. If either industry is missing or disrupted, the forge stays cold.");
-        }
+        boolean colonized = isColonized();
+        boolean industries = colonized && isForgeOperational();
+        boolean on = industries && isTargetGatheringPoint();
+        SynergyTooltip.section(tooltip, "Forge Status");
+        SynergyTooltip.status(tooltip, "Forge", on, on ? "ONLINE" : "OFFLINE");
+        SynergyTooltip.effect(tooltip, "Ships from your custom production delivered to storage here are built with %s",
+            "no D-mods");
+        SynergyTooltip.text(tooltip, "Chance of extra hardening for each delivered hull:");
+        SynergyTooltip.bullet(tooltip, "%s chance of at least %s enhanced mods (2 S-mods and 2 built-in)", "1%", "4");
+        SynergyTooltip.bullet(tooltip, "%s chance of at least %s enhanced mods (2 S-mods and 1 built-in)", "11%", "3");
+        SynergyTooltip.bullet(tooltip, "%s chance of at least %s built-in S-mods", "33%", "2");
+        SynergyTooltip.bullet(tooltip, "%s chance of at least %s built-in S-mod", "60%", "1");
+        SynergyTooltip.bullet(tooltip, "%s chance of no upgrades", "40%");
+        SynergyTooltip.prerequisites(tooltip,
+            "Heavy Industry or Orbital Works", colonized && isHeavyIndustryActive(),
+            "Fuel Production", colonized && isFuelProductionActive(),
+            "Set as the production delivery point", colonized && isTargetGatheringPoint());
     }
 
     @Override

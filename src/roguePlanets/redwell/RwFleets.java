@@ -473,6 +473,7 @@ public class RwFleets {
         fm.set(MemFlags.MEMORY_KEY_NO_REP_IMPACT, true);
         fm.set(MemFlags.MEMORY_KEY_FLEET_DO_NOT_GET_SIDETRACKED, true);
         fm.set(MemFlags.FLEET_FIGHT_TO_THE_LAST, true);
+        keepPicketCalm(f);
         planet.getContainingLocation().addEntity(f);
         Vector2f p = Misc.getPointAtRadius(planet.getLocation(), planet.getRadius() + 400f, RwStory.random);
         f.setLocation(p.x, p.y);
@@ -481,11 +482,29 @@ public class RwFleets {
         return f;
     }
 
+    private static final String PICKET_CALM = "rw_picketCalm";
+    private static final String F_PICKET_FORCED = "$rw_picketForced";
+
+    /**
+     * 11 Dec, author: the picket holds fire until the player chooses to force past it, whatever the player's standing
+     * with Tri-Tachyon. Before this, a player already hostile to Tri-Tachyon was attacked on approach, which took away
+     * the sneak option. Called on spawn and every story tick (so a picket from an older save is calmed too).
+     */
+    static void keepPicketCalm(CampaignFleetAPI f) {
+        if (!alive(f) || f.getMemoryWithoutUpdate().getBoolean(F_PICKET_FORCED)) return;
+        Misc.setFlagWithReason(f.getMemoryWithoutUpdate(), MemFlags.MEMORY_KEY_MAKE_NON_HOSTILE, PICKET_CALM, true, -1f);
+    }
+
+    static void keepPicketCalm() { keepPicketCalm(get(K_PICKET)); }
+
     /** "Force your way past the picket": it turns on the player. */
     static void picketHostile() {
         CampaignFleetAPI f = get(K_PICKET);
         if (!alive(f)) return;
         MemoryAPI fm = f.getMemoryWithoutUpdate();
+        fm.set(F_PICKET_FORCED, true);
+        Misc.setFlagWithReason(fm, MemFlags.MEMORY_KEY_MAKE_NON_HOSTILE, PICKET_CALM, false, 0f);
+        fm.unset(MemFlags.MEMORY_KEY_MAKE_NON_HOSTILE);
         fm.set(MemFlags.MEMORY_KEY_MAKE_HOSTILE, true);
         fm.set(MemFlags.MEMORY_KEY_MAKE_AGGRESSIVE, true);
         f.clearAssignments();

@@ -263,44 +263,39 @@ public class ShipGraveyardCondition extends BaseMarketConditionPlugin {
     }
 
     private void createTooltipBody(TooltipMakerAPI tooltip, boolean expanded) {
-        if (!Global.CODEX_TOOLTIP_MODE) tooltip.addTitle("Ship Graveyard");
-        tooltip.addPara(
-            "This world is struck by meteors, and the same pull draws the wrecks of nearby battles down onto its surface, where they pile up. "
-            + "A colony here can pick the pile apart and haul out hulls that are still worth restoring.",
-            10f);
+        SynergyTooltip.title(tooltip, "Ship Graveyard", market);
+        SynergyTooltip.description(tooltip, market,
+            "$Planet is struck by meteors, and the same pull draws the wrecks of nearby battles down onto its surface, where they pile up. A colony here can pick the pile apart and haul out hulls that are still worth restoring.");
 
-        SynergyTooltip.heading(tooltip, "Wreck Recovery");
+        SynergyTooltip.text(tooltip,
+            "Every hostile ship destroyed in a battle you fight in this system adds its deployment points to the pile. "
+            + "At the turn of each month, the oldest wrecks that add up to the cost of a hull are broken down together: one hull from among them goes into storage and the rest is used up. "
+            + "When the pile is full, the smallest wrecks are forgotten first.");
 
-        if (SynergyTooltip.isColonized(market)) {
-            float points = getPoints(market);
-            int cost = costPerHull(market);
-            tooltip.addPara("Graveyard points: %s", 5f, Misc.getHighlightColor(), String.valueOf(Math.round(points)));
-            tooltip.addPara("Cost per hull: %s", 3f, Misc.getHighlightColor(), cost + " points");
-            tooltip.addPara("D-mods per hull: %s", 3f, Misc.getHighlightColor(), dmodsMin(market) + " to " + dmodsMax(market));
-            tooltip.addPara("Hull choice: %s", 3f, Misc.getHighlightColor(), hasMining(market) ? "best of two picks" : "random wreck");
-            tooltip.addPara("Wrecks on file: %s", 3f, Misc.getHighlightColor(), String.valueOf(getLedgerSize(market)));
-
-            tooltip.addPara("Improved by:", 8f);
-            module(tooltip, "Refining", hasRefining(market), "fewer D-mods");
-            module(tooltip, "Heavy Industry", hasHeavyIndustry(market), "cheaper hulls");
-            module(tooltip, "Orbital Works", hasOrbitalWorks(market), "cheaper still");
-            module(tooltip, "Mining", hasMining(market), "picks twice, keeps the bigger");
-
-            SynergyTooltip.note(tooltip,
-                "Every hostile ship destroyed in a battle you fight in this system adds its deployment points to the pile. "
-                + "At the turn of each month, the oldest wrecks that add up to the cost of a hull are broken down together: one hull from among them goes into storage and the rest is used up. "
-                + "Refining brings the D-mods down to 1 to 3, Heavy Industry lowers the price to " + scaled(HEAVY_COST)
-                + " points, and Orbital Works lowers it to " + scaled(ORBITAL_COST) + ". "
-                + "Mining makes the colony pick twice and keep the wreck with the higher DP. When the pile is full, the smallest wrecks are forgotten first.");
+        boolean colonized = SynergyTooltip.isColonized(market);
+        if (colonized) {
+            SynergyTooltip.effect(tooltip, "%s graveyard points, from %s wrecks on file",
+                String.valueOf(Math.round(getPoints(market))), String.valueOf(getLedgerSize(market)));
+            SynergyTooltip.effect(tooltip, "%s points per hull, with %s to %s D-mods",
+                String.valueOf(costPerHull(market)), "" + dmodsMin(market), "" + dmodsMax(market));
         } else {
-            SynergyTooltip.uncolonized(tooltip, "Potential",
-                "A colony here collects the wrecks of hostile ships destroyed in battles you fight in this system, and at the turn of each month turns them into hulls with D-mods in its storage.");
+            SynergyTooltip.effect(tooltip, "%s points per hull, with %s to %s D-mods",
+                String.valueOf(scaled(BASE_COST)), "" + DMODS_MIN, "" + DMODS_MAX);
         }
+        SynergyTooltip.text(tooltip, "Improved by:");
+        module(tooltip, colonized && hasRefining(market), "Refining: %s D-mods per hull", DMODS_REFINED_MIN + " to " + DMODS_REFINED_MAX);
+        module(tooltip, colonized && hasHeavyIndustry(market), "Heavy Industry: %s points per hull", "" + scaled(HEAVY_COST));
+        module(tooltip, colonized && hasOrbitalWorks(market), "Orbital Works: %s points per hull", "" + scaled(ORBITAL_COST));
+        module(tooltip, colonized && hasMining(market), "Mining: picks %s and keeps the wreck with the higher DP", "twice");
     }
 
-    private void module(TooltipMakerAPI tooltip, String name, boolean on, String effect) {
-        tooltip.addPara(" - " + name + ": %s (" + effect + ")", 3f,
-            on ? Misc.getPositiveHighlightColor() : Misc.getGrayColor(), on ? "ACTIVE" : "not installed");
+    /** One improvement, as a list item: highlighted while its industry is functional, grey otherwise. */
+    private void module(TooltipMakerAPI tooltip, boolean on, String format, String value) {
+        if (on) {
+            tooltip.addPara(SynergyTooltip.BULLET + format, SynergyTooltip.BULLET_PAD, Misc.getHighlightColor(), value);
+        } else {
+            tooltip.addPara(SynergyTooltip.BULLET + format.replace("%s", value), Misc.getGrayColor(), SynergyTooltip.BULLET_PAD);
+        }
     }
 
     @Override

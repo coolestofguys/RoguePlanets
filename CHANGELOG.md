@@ -1,5 +1,30 @@
 # Changelog
 
+## 1.2.1
+
+Made for Starsector 0.98.5a-RC9.
+
+### New
+- One of the gates never finished.
+- Diamond Rain, a new market condition for ice giants.
+
+### Changed
+- Condition tooltips now follow the base game's layout: description first, then one effect per line, with synergies in their own section showing whether they're working and which industries they need.
+- Condition descriptions rewritten: shorter, plainer and more in keeping with the game's own.
+- Protoplanetary Disk no longer adds ore and transplutonic ore. Instead, the dust shrouds the colony's orbital station: anyone attacking it fights with shorter weapon range and much shorter sight range.
+- Chrono-Spatial Dilation now also speeds up population growth, scaling with colony size.
+- Small story text fixes.
+
+### Fixed
+- A story guard attacked on sight if you were already hostile to its faction, which closed off one way through.
+
+### Updating from 1.2.0 or 1.0.x
+Save-compatible: delete the old `RoguePlanets` folder from your mods folder, then put the new one in its place.
+
+Carries over into an existing save:
+- Everything above, including the new story, which can start in an existing save.
+- Diamond Rain is scattered across unclaimed ice giants the first time you load.
+
 ## 1.2.0
 
 Made for Starsector 0.98.5a-RC9.

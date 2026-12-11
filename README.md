@@ -2,7 +2,7 @@
 
 # Rogue Planets
 
-**A Starsector mod by coolestofguys** · for Starsector **0.98.5a** · version **1.0.1**
+**A Starsector mod by coolestofguys** · for Starsector **0.98.5a** · version **1.2.1**
 
 New kinds of worlds, over thirty new market conditions, and a frontier that keeps a few secrets.
 
@@ -53,7 +53,7 @@ No other mods are required.
 
 - **Starsector 0.98.5a.**
 - **Requires a new game.** Adding it to an existing save won't generate the new worlds.
-- **Updating:** 1.0.1 is save-compatible with 1.0.0. Delete the old `RoguePlanets` folder and extract the new one in its place.
+- **Updating:** 1.2.1 is save-compatible with 1.2.0 and 1.0.x. Delete the old `RoguePlanets` folder and extract the new one in its place.
 - **Not safe to remove from a save** that has used it.
 - Tested alongside **Nexerelin** (AI colonies can settle these worlds), **Unknown Skies** and **Starship Legends**.
 

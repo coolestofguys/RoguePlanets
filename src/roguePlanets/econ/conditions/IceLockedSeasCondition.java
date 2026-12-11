@@ -45,8 +45,8 @@ public class IceLockedSeasCondition extends ResourceDepositsCondition {
     @Override
     protected void createTooltipAfterDescription(TooltipMakerAPI tooltip, boolean expanded) {
         // Not calling super: vanilla's text would credit Farming instead of Aquaculture.
-        tooltip.addPara("Liquid oceans still lie beneath the planet-wide ice sheet. Aquaculture is possible, "
-                + "but every harvest has to be drilled and pumped up through kilometres of ice.", 10f);
+        SynergyTooltip.description(tooltip, market,
+            "Liquid oceans still lie beneath the ice sheet that covers all of $planet. Aquaculture is possible, but every harvest has to be drilled and pumped up through kilometres of ice.");
         tooltip.addPara("%s food production (Aquaculture)", 10f, Misc.getHighlightColor(), "-1");
     }
 }

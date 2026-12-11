@@ -8,14 +8,16 @@ import com.fs.starfarer.api.campaign.rules.MemoryAPI;
 import com.fs.starfarer.api.impl.campaign.rulecmd.BaseCommandPlugin;
 import com.fs.starfarer.api.util.Misc.Token;
 
-import roguePlanets.story.StageEvents;
+import roguePlanets.heldbreath.HbScenes;
 
-/** Rule command: AflClerkDone. The clerk has spoken: stage 7 is complete. */
-public class AflClerkDone extends BaseCommandPlugin {
-
+/**
+ * Rule command: HbOpen. Used by "The Held Breath" (rules hb_entityOpen and hb_quietComm). Hands the open dialog for the
+ * Gate Authority tender or one of the story's fleets over to the story's own conversation.
+ */
+public class HbOpen extends BaseCommandPlugin {
     @Override
     public boolean execute(String ruleId, InteractionDialogAPI dialog, List<Token> params, Map<String, MemoryAPI> memoryMap) {
-        StageEvents.finishClerk();
-        return true;
+        if (dialog == null) return false;
+        return HbScenes.open(dialog, dialog.getInteractionTarget());
     }
 }

@@ -6,7 +6,6 @@ import com.fs.starfarer.api.campaign.econ.Industry;
 import com.fs.starfarer.api.impl.campaign.econ.BaseMarketConditionPlugin;
 import com.fs.starfarer.api.impl.campaign.ids.Industries;
 import com.fs.starfarer.api.impl.campaign.ids.Stats;
-import com.fs.starfarer.api.ui.Alignment;
 import com.fs.starfarer.api.ui.TooltipMakerAPI;
 import com.fs.starfarer.api.util.IntervalUtil;
 import com.fs.starfarer.api.util.Misc;
@@ -109,52 +108,20 @@ public class HollowedCalderaGarrisonsCondition extends BaseMarketConditionPlugin
     }
 
     private void createTooltipBody(TooltipMakerAPI tooltip, boolean expanded) {
-        if (!Global.CODEX_TOOLTIP_MODE) tooltip.addTitle("Hollowed Caldera Garrisons");
-        tooltip.addPara(
-            "The crust of this world is riddled with dormant volcanic complexes, cavernous collapsed calderas, and sprawling subterranean networks of drained magma chambers and basaltic lava tubes. When fully surveyed, mined, and fortified by military coordination, these abyssal vaults grant impenetrable subterranean bunkers. However, without active mining maintenance and specialized garrison forces securing the labyrinthine underground breaches, these empty volcanic shafts serve as unmonitored infiltration conduits that attackers can easily exploit to bypass surface perimeters.",
-            10f
-        );
+        SynergyTooltip.title(tooltip, "Hollowed Caldera Garrisons", market);
+        SynergyTooltip.description(tooltip, market,
+            "The crust of $planet is full of drained magma chambers and old lava tubes. Mined out and garrisoned, they make excellent bunkers. Left unguarded, they make an easy way in for attackers.");
 
         boolean colonized = isColonized();
         boolean active = isSynergyActive();
-        boolean mining = isMiningActive();
-        boolean military = isMilitaryBaseActive();
-
-        tooltip.addSectionHeading("Subterranean Fortification Status", Alignment.MID, 10f);
-
-        if (colonized) {
-            if (active) {
-                tooltip.addPara("Excavated Garrison Bastions: %s", 10f,
-                    Misc.getPositiveHighlightColor(),
-                    "OPERATIONAL (Mining & Garrison Synchronized)"
-                );
-                tooltip.addPara(
-                    "Colony ground defense strength is multiplied by %s.",
-                    5f,
-                    Misc.getPositiveHighlightColor(),
-                    "x" + DEFENSE_MULT
-                );
-            } else {
-                tooltip.addPara("Excavated Garrison Bastions: %s", 10f,
-                    Misc.getNegativeHighlightColor(),
-                    "COMPROMISED (Defensive Perimeter Breached)"
-                );
-                tooltip.addPara(
-                    "Because one or both required industries are missing or disrupted, subterranean access tunnels remain unsecured. Colony ground defense strength is multiplied by %s.",
-                    5f,
-                    Misc.getNegativeHighlightColor(),
-                    "x" + DEFENSE_PENALTY_MULT
-                );
-            }
-
-            SynergyTooltip.prerequisiteHeader(tooltip);
-            SynergyTooltip.prerequisite(tooltip, "Mining Industry", mining);
-            SynergyTooltip.prerequisite(tooltip, "Military Base or High Command", military);
-        } else {
-            SynergyTooltip.uncolonized(tooltip, "Excavation Potential",
-                "When colonized with both Mining and a Military Base or High Command, colony ground defense strength is multiplied by x" + DEFENSE_MULT
-                + ". If either industry is missing or disrupted, ground defenses are penalized to x" + DEFENSE_PENALTY_MULT + ".");
-        }
+        SynergyTooltip.section(tooltip, "Subterranean Fortification");
+        SynergyTooltip.status(tooltip, "Garrison Bastions", colonized && active, colonized && active ? "OPERATIONAL" : colonized ? "COMPROMISED" : "INACTIVE");
+        SynergyTooltip.effect(tooltip, "%s ground defense strength while both are functional",
+            SynergyTooltip.mult(DEFENSE_MULT));
+        SynergyTooltip.effect(tooltip, "%s ground defense strength instead while either is missing or disrupted",
+            SynergyTooltip.mult(DEFENSE_PENALTY_MULT));
+        SynergyTooltip.prerequisites(tooltip, "Mining", colonized && isMiningActive(),
+            "Military Base or High Command", colonized && isMilitaryBaseActive());
     }
 
     @Override

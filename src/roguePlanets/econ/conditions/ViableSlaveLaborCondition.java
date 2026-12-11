@@ -220,41 +220,27 @@ public class ViableSlaveLaborCondition extends BaseMarketConditionPlugin impleme
     }
 
     private void createTooltipBody(TooltipMakerAPI tooltip, boolean expanded) {
-        if (!Global.CODEX_TOOLTIP_MODE) tooltip.addTitle("Viable Slave Labor Population");
-        tooltip.addPara(
-            "A large, skilled population survives here, left behind by a fallen colony and with no power to refuse whoever holds the guns. A colony on this world can be made very profitable, but only for as long as the garrison is stronger than the workforce's patience.",
-            10f);
+        SynergyTooltip.title(tooltip, "Viable Slave Labor Population", market);
+        SynergyTooltip.description(tooltip, market,
+            "A large, skilled population still lives on $planet, left behind by a failed colony and with no power to refuse whoever holds the guns. A colony here can be very profitable, but only while the garrison is stronger than the workforce's patience.");
 
-        SynergyTooltip.heading(tooltip, "Captive Workforce");
-
+        boolean col = colonized();
+        boolean mil = col && hasMilitary();
+        boolean com = col && hasCommerce();
+        SynergyTooltip.section(tooltip, "Captive Workforce");
+        SynergyTooltip.status(tooltip, "Captive Workforce", mil && com);
+        SynergyTooltip.effect(tooltip, "%s colony income",
+            String.format("+%.0f%%", INCOME_BONUS_PERCENT));
+        SynergyTooltip.effect(tooltip, "%s stability", SynergyTooltip.signed(STABILITY_PENALTY));
+        SynergyTooltip.effect(tooltip, "Whatever is built, if stability is %s or lower at the end of %s months in a row, the workforce rebels and the colony passes to pirate control.",
+            "" + (int) STABILITY_THRESHOLD, "" + REBELLION_MONTHS);
         if (colonized()) {
-            boolean mil = hasMilitary();
-            boolean com = hasCommerce();
-            boolean on = mil && com;
-            if (on) {
-                tooltip.addPara("Colony income: %s", 5f, Misc.getPositiveHighlightColor(),
-                    String.format("+%.0f%%", INCOME_BONUS_PERCENT));
-                tooltip.addPara("Stability: %s", 3f, Misc.getNegativeHighlightColor(), "-3");
-            } else {
-                tooltip.addPara("Synergy: %s", 5f, Misc.getNegativeHighlightColor(), "INACTIVE");
-            }
             int months = getUnrestMonths();
             if (months > 0) {
-                tooltip.addPara("Unrest: %s", 3f, Misc.getNegativeHighlightColor(),
-                    months + " of " + REBELLION_MONTHS + " months");
+                SynergyTooltip.warning(tooltip, "The workforce has been restless for " + months + " of " + REBELLION_MONTHS + " months.");
             }
-            SynergyTooltip.prerequisiteHeader(tooltip);
-            SynergyTooltip.prerequisite(tooltip, "Military Base or High Command", mil);
-            SynergyTooltip.prerequisite(tooltip, "Commerce", com);
-            SynergyTooltip.note(tooltip,
-                "While both are working, colony income is increased by " + (int) INCOME_BONUS_PERCENT
-                + "% and stability is reduced by 3. Whether or not they are, if stability is " + (int) STABILITY_THRESHOLD
-                + " or lower at the end of " + REBELLION_MONTHS
-                + " months in a row, the workforce rebels and the colony passes to pirate control.");
-        } else {
-            SynergyTooltip.uncolonized(tooltip, "Labor Potential",
-                "With a Military Base or High Command and Commerce both working, a colony here earns 50% more income but has -3 stability. Whatever it builds, the workforce will rebel and turn the colony pirate if stability stays at 5 or lower for three months in a row.");
         }
+        SynergyTooltip.prerequisites(tooltip, "Military Base or High Command", mil, "Commerce", com);
     }
 
     @Override

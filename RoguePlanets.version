@@ -2,10 +2,10 @@
   "masterVersionFile": "https://raw.githubusercontent.com/coolestofguys/RoguePlanets/main/RoguePlanets.version",
   "modName": "Rogue Planets",
   "modThreadId": "36337",
-  "directDownloadURL": "https://github.com/coolestofguys/RoguePlanets/releases/download/v1.2.0/RoguePlanets-1.2.0.zip",
+  "directDownloadURL": "https://github.com/coolestofguys/RoguePlanets/releases/download/v1.2.1/RoguePlanets-1.2.1.zip",
   "modVersion": {
     "major": 1,
     "minor": 2,
-    "patch": 0
+    "patch": 1
   }
 }

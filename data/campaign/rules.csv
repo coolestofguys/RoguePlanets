@@ -171,3 +171,27 @@ $global.rw_ilseAboard",,,0:rw_ilseOff:See Ilse off at the cargo ramp,"The Red We
 rw_ilseOffDo,DialogOptionSelected,$option == rw_ilseOff,RwIlseLeaves,,rw_ilseOffEnd:Watch her go,The Red Well: her walk-away paragraph (clears $rw_ilseAboard)
 rw_ilseOffEnd,DialogOptionSelected,$option == rw_ilseOffEnd,"ShowDefaultVisual
 FireAll PopulateOptions",,,The Red Well: back to the port menu
+hb_gateOpt,PopulateGateOptions,$hb_gate,HbGate offer,,,The Held Breath: adds the story's option to the held gate's menu when the story has business there
+hb_gateTalk,DialogOptionSelected,$option == hb_gateTalk,HbGate open,,,The Held Breath: hands the gate dialog to roguePlanets.heldbreath
+hb_gateUseBlock,DialogOptionSelected,"$option == gateUse
+$hb_gate
+$global.hb_throatHeld score:1000",HbGate refuse,,,The Held Breath: no gate travel through the held gate while the Halcyon is in its throat
+hb_gateJanusBlock,DialogOptionSelected,"$option == gaATC_useJanusPrototype
+$hb_gate
+$global.hb_throatHeld score:1000",HbGate refuse,,,The Held Breath: nor the Janus prototype
+hb_gateFlyBlock,DialogOptionSelected,"$option == gateFlyThrough
+$hb_gate
+$global.hb_throatHeld score:1000",HbGate fly,,,The Held Breath: the crew won't fly through the glowing throat
+hb_entityOpen,OpenInteractionDialog,$hb_entity score:1000,HbOpen,,,The Held Breath: the Gate Authority tender
+hb_quietBegin,BeginFleetEncounter,$hb_talk score:1000,$hailing = true 0,,,The Held Breath: Auditor Rhee's squadron always opens a comm link (as rw_quietBegin)
+hb_quietComm,OpenCommLink,$entity.hb_talk score:1000,HbOpen,,,The Held Breath: hands a talking fleet's comm link to roguePlanets.heldbreath
+hb_settleOpt,PopulateOptions,"$global.hb_settlePending
+$market.isPlanetConditionMarketOnly",HbSettle offer,,,"The Held Breath, Arrival: bring the Halcyon's people to an uncolonised, fully surveyed world"
+hb_settleSel,DialogOptionSelected,$option == hb_settle,HbSettle open,,,The Held Breath: the settling scene
+hb_luskOpt,PopulateOptions,"$hasMarket
+$menuState == main",HbLusk offer,,,"The Held Breath: ask Teodor Lusk back into the administrator's chair (like rp_king_option, no time limit)"
+hb_luskRestore,DialogOptionSelected,$option == hbLuskRestore,"HbLusk restore
+FireAll PopulateOptions","Lusk is back in the administrator's office by the afternoon, looking only slightly less terrified than the first time. The chair by the door is still there.",,The Held Breath: Lusk takes the chair again
+hb_pathComm,OpenCommLink,$entity.hb_pathFleet score:20000,HbOpen,,,The Held Breath: the Path force's comm link belongs to the story (Josias Marr's case; never the base game's tithe)
+hb_pathBegin,BeginFleetEncounter,"$hb_pathFleet
+!$global.hb_pathHeard score:1000",$hailing = true 0,,,The Held Breath: on first contact the Path force hails the player before it fires

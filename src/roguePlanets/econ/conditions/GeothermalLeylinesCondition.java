@@ -80,14 +80,11 @@ public class GeothermalLeylinesCondition extends BaseMarketConditionPlugin {
     }
 
     private void createTooltipBody(TooltipMakerAPI tooltip, boolean expanded) {
-        if (!Global.CODEX_TOOLTIP_MODE) tooltip.addTitle("Geothermal Leylines");
-        tooltip.addPara(
-            "Localized crustal fracturing channels hyper-dense thermal energy directly to the surface, providing near-limitless power while increasing tectonic volatility and planetary hazard.",
-            10f
-        );
-
-        tooltip.addPara("+50%% hazard rating.", 10f, Misc.getNegativeHighlightColor(), "+50%");
-        tooltip.addPara("Upkeep cost of all colony structures reduced by %s.", 10f, Misc.getPositiveHighlightColor(), "50%");
+        SynergyTooltip.title(tooltip, "Geothermal Leylines", market);
+        SynergyTooltip.description(tooltip, market,
+            "Fractures in the crust of $planet bring a great deal of geothermal heat close to the surface. It makes power cheap, but the ground is unstable and dangerous to work on.");
+        SynergyTooltip.effect(tooltip, "%s hazard rating", SynergyTooltip.pct(HAZARD_INCREASE));
+        SynergyTooltip.effect(tooltip, "%s upkeep for all industries and structures", SynergyTooltip.pct(UPKEEP_MULT - 1f));
     }
 
     @Override

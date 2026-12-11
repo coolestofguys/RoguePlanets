@@ -112,45 +112,19 @@ public class DegenerateVolatilesCondition extends BaseMarketConditionPlugin {
     }
 
     private void createTooltipBody(TooltipMakerAPI tooltip, boolean expanded) {
-        if (!Global.CODEX_TOOLTIP_MODE) tooltip.addTitle("Degenerate Volatiles");
-        tooltip.addPara(
-            "Deep within the crushing gravity wells of this world, volatile gases have been compressed into an ultra-reactive degenerate state. When extracted by mining operations and fed directly into orbital foundries, these unstable catalysts dramatically boost heavy armaments and machinery output. The stringent transport and containment protocols that handling them requires strain colony stability and restrict accessibility.",
-            10f
-        );
+        SynergyTooltip.title(tooltip, "Degenerate Volatiles", market);
+        SynergyTooltip.description(tooltip, market,
+            "Volatiles deep inside $planet have been crushed into an unusually reactive state. Fed to an orbital foundry, they make a powerful catalyst for heavy industry, but handling them safely takes strict containment rules that slow traffic and wear on the colony.");
 
-        SynergyTooltip.heading(tooltip, "Degenerate Extraction Status");
-
-        if (isColonized()) {
-            boolean active = isSynergyActive();
-
-            if (active) {
-                SynergyTooltip.status(tooltip, "Volatile Catalyst Feed", true,
-                    "OPERATIONAL (Mining & Orbital Works Synchronized)");
-                tooltip.addPara(
-                    "Orbital Works output: +%s %s, +%s %s.",
-                    5f,
-                    Misc.getPositiveHighlightColor(),
-                    "" + ARMAMENTS_SUPPLY, "Heavy Armaments",
-                    "" + MACHINERY_SUPPLY, "Heavy Machinery"
-                );
-                tooltip.addPara("Colony stability reduced by %s.", 5f, Misc.getNegativeHighlightColor(), "" + STABILITY_PENALTY);
-                tooltip.addPara("Colony accessibility reduced by %s.", 5f, Misc.getNegativeHighlightColor(), "15%");
-            } else {
-                SynergyTooltip.status(tooltip, "Volatile Catalyst Feed", false,
-                    "INACTIVE (Requires Mining & Orbital Works)");
-                SynergyTooltip.note(tooltip,
-                    "Without both a working Mining operation and an Orbital Works, the catalysts stay unrefined. There is no output bonus, and none of the containment penalties apply.");
-            }
-
-            SynergyTooltip.prerequisiteHeader(tooltip);
-            SynergyTooltip.prerequisite(tooltip, "Mining Industry", isMiningActive());
-            SynergyTooltip.prerequisite(tooltip, "Orbital Works", isOrbitalWorksActive());
-        } else {
-            SynergyTooltip.uncolonized(tooltip, "Extraction Potential",
-                "When colonized with both Mining and an Orbital Works, the Orbital Works produces +" + ARMAMENTS_SUPPLY
-                + " Heavy Armaments and +" + MACHINERY_SUPPLY + " Heavy Machinery, at the cost of -" + STABILITY_PENALTY
-                + " stability and -15% accessibility. If either industry is missing or disrupted, the condition has no effect.");
-        }
+        boolean col = isColonized();
+        boolean on = col && isSynergyActive();
+        SynergyTooltip.section(tooltip, "Degenerate Extraction");
+        SynergyTooltip.status(tooltip, "Catalyst Feed", on);
+        SynergyTooltip.effect(tooltip, "%s heavy armaments production (Orbital Works)", "+" + ARMAMENTS_SUPPLY);
+        SynergyTooltip.effect(tooltip, "%s heavy machinery production (Orbital Works)", "+" + MACHINERY_SUPPLY);
+        SynergyTooltip.effect(tooltip, "%s stability", "-" + STABILITY_PENALTY);
+        SynergyTooltip.effect(tooltip, "%s accessibility", SynergyTooltip.pct(-ACCESSIBILITY_PENALTY));
+        SynergyTooltip.prerequisites(tooltip, "Mining", col && isMiningActive(), "Orbital Works", col && isOrbitalWorksActive());
     }
 
     @Override

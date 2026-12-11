@@ -4,7 +4,6 @@ import com.fs.starfarer.api.campaign.econ.MarketAPI;
 import com.fs.starfarer.api.Global;
 import com.fs.starfarer.api.campaign.CampaignFleetAPI;
 import com.fs.starfarer.api.impl.campaign.econ.BaseMarketConditionPlugin;
-import com.fs.starfarer.api.ui.Alignment;
 import com.fs.starfarer.api.ui.TooltipMakerAPI;
 import com.fs.starfarer.api.util.IntervalUtil;
 import com.fs.starfarer.api.util.Misc;
@@ -139,65 +138,29 @@ public class SupercooledCryoSinksCondition extends BaseMarketConditionPlugin {
     }
 
     private void createTooltipBody(TooltipMakerAPI tooltip, boolean expanded) {
-        if (!Global.CODEX_TOOLTIP_MODE) tooltip.addTitle("Supercooled Cryo-Sinks");
-        tooltip.addPara(
-            "Vast subterranean reserves of liquid nitrogen and pressurized ammonia geysers permeate the geological crust of this world. When tapped by disciplined colonial engineers, these hyper-cold fluid reservoirs act as near-infinite thermal sinks for high-yield quantum radar arrays, dramatically expanding system-wide sensor coverage. However, maintaining thermodynamic containment requires rigorous technical oversight; should colonial infrastructure falter, runaway cryogenic decompression vents into atmospheric domes, triggering devastating flash freezes.",
-            10f
-        );
+        SynergyTooltip.title(tooltip, "Supercooled Cryo-Sinks", market);
+        SynergyTooltip.description(tooltip, market,
+            "Vast reservoirs of liquid nitrogen and ammonia lie under the crust of $planet. They make near-perfect heat sinks for sensor arrays that can see across the whole system, but only while the colony keeps the containment in order. If it slips, the reservoirs vent and freeze everything nearby.");
 
+        boolean colonized = isColonized();
         boolean highStability = isHighStability();
         boolean grace = isInGracePeriod();
-        boolean colonized = isColonized();
 
-        tooltip.addSectionHeading("Cryogenic Array Status", Alignment.MID, 10f);
+        SynergyTooltip.effect(tooltip, "%s sensor range for your fleets in this system while stability is above %s, on a colony you own (stacks with Domain-era sensor arrays)",
+            "+" + (int) SENSOR_BONUS, "5");
+        SynergyTooltip.effect(tooltip, "%s hazard rating and %s stability while stability is %s or lower: the cryo-vents rupture in flash freezes and the array goes offline",
+            SynergyTooltip.pct(HAZARD_PENALTY), SynergyTooltip.signed(STABILITY_PENALTY), "5");
 
         if (!colonized) {
-            tooltip.addPara("Containment Status: %s", 10f,
-                Misc.getGrayColor(),
-                "UNEXPLOITED (Requires established colony)"
-            );
-            tooltip.addPara(
-                "Subterranean cryo-geysers remain capped. Establishing a colony grants a 120-day founding grace period before thermal stability protocols activate.",
-                Misc.getGrayColor(),
-                5f
-            );
+            SynergyTooltip.effect(tooltip, "A new colony gets a %s-day grace period before the containment checks begin.", "" + (int) GRACE_PERIOD_DAYS);
         } else if (highStability) {
-            tooltip.addPara("Containment Status: %s", 10f,
-                Misc.getPositiveHighlightColor(),
-                "STABILIZED (Colony stability above 5)"
-            );
-            tooltip.addPara("Your fleet's sensor range in this system (colonies you own): %s", 5f,
-                Misc.getPositiveHighlightColor(),
-                "+" + (int)SENSOR_BONUS + " (Equivalent to a Domain Sensor Array; stacks with stable location arrays)"
-            );
+            SynergyTooltip.text(tooltip, "Containment is holding.");
         } else if (grace) {
             int remainingDays = Math.max(0, Math.round(GRACE_PERIOD_DAYS - getDaysActive()));
-            tooltip.addPara("Containment Status: %s", 10f,
-                Misc.getHighlightColor(),
-                "FOUNDING GRACE PERIOD (" + remainingDays + " days remaining)"
-            );
-            tooltip.addPara(
-                "Automated emergency isolation bulkheads are actively suppressing cryogenic venting while early colonial infrastructure is established. Sensor arrays remain offline until stability exceeds 5, but disaster protocols are suspended.",
-                Misc.getGrayColor(),
-                5f
-            );
+            SynergyTooltip.effect(tooltip, "Founding grace period: %s days left. The sensor array stays offline until stability is above %s, but the vents can't rupture yet.",
+                "" + remainingDays, "5");
         } else {
-            tooltip.addPara("Containment Status: %s", 10f,
-                Misc.getNegativeHighlightColor(),
-                "CATASTROPHIC FLASH FREEZE (Colony stability 5 or lower)"
-            );
-            tooltip.addPara("Colony hazard rating: %s", 5f,
-                Misc.getNegativeHighlightColor(),
-                "+50% (Ruptured cryo-vents and pervasive freezing storms)"
-            );
-            tooltip.addPara("Colony stability: %s", 5f,
-                Misc.getNegativeHighlightColor(),
-                "" + (int)STABILITY_PENALTY + " (Widespread infrastructure destruction and thermal shock)"
-            );
-            tooltip.addPara("System-wide sensor array: %s", 5f,
-                Misc.getGrayColor(),
-                "OFFLINE (Subterranean radar sinks flooded and frozen)"
-            );
+            SynergyTooltip.warning(tooltip, "Flash freeze: stability is 5 or lower, the cryo-vents have ruptured and the sensor array is offline.");
         }
     }
 

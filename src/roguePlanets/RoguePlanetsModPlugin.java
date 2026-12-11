@@ -138,7 +138,8 @@ public class RoguePlanetsModPlugin extends BaseModPlugin {
         "ship_graveyard",
         "pilgrim_world",
         "trash_king",
-        "ember_fall"
+        "ember_fall",
+        Phenomena.DIAMOND_RAIN
     };
 
     // ==========================================
@@ -232,6 +233,10 @@ public class RoguePlanetsModPlugin extends BaseModPlugin {
         if (Global.getSector() != null && !Global.getSector().hasScript(EmberFallScript.class)) {
             Global.getSector().addTransientScript(new EmberFallScript());
         }
+        // Diamond Rain's shimmer (only in the player's system)
+        if (Global.getSector() != null && !Global.getSector().hasScript(PhenomenaScript.class)) {
+            Global.getSector().addTransientScript(new PhenomenaScript());
+        }
         if (Global.getSector() != null && !Global.getSector().hasScript(AdditiveReactorScript.class)) {
             Global.getSector().addTransientScript(new AdditiveReactorScript());
         }
@@ -261,6 +266,10 @@ public class RoguePlanetsModPlugin extends BaseModPlugin {
         // "The Red Well" (the Handler storyline): its own transient script, separate from the other two storylines
         if (Global.getSector() != null && !Global.getSector().hasScript(roguePlanets.redwell.RwScript.class)) {
             Global.getSector().addTransientScript(new roguePlanets.redwell.RwScript());
+        }
+        // "The Held Breath" (the held gate storyline): its own transient script, separate from the other storylines
+        if (Global.getSector() != null && !Global.getSector().hasScript(roguePlanets.heldbreath.HbScript.class)) {
+            Global.getSector().addTransientScript(new roguePlanets.heldbreath.HbScript());
         }
     }
 
@@ -292,6 +301,7 @@ public class RoguePlanetsModPlugin extends BaseModPlugin {
         generateVacationParadiseResort();
         generateSmugglersHaven();
         generateEmberFall();
+        generateDiamondRain();
         generateVolatileAdditiveReactor();
         generateColdSkyObservatory();
         generateGroundMissileDefense();
@@ -1310,6 +1320,8 @@ public class RoguePlanetsModPlugin extends BaseModPlugin {
         scatterCondition("cold_sky_observatory", "Cold Sky Observatory", COLD_SKY_FLAG, 0xC01D5L, true,
             (system, planet, market, type, lower) -> {
                 if (!isIceGiant(planet)) return 0f;
+                // 11 Dec, author: never on the same ice giant as Diamond Rain
+                if (market.hasCondition(Phenomena.DIAMOND_RAIN)) return 0f;
                 seen[0]++;
                 return 0.20f;
             }, null);
@@ -1420,6 +1432,18 @@ public class RoguePlanetsModPlugin extends BaseModPlugin {
                         || lower.contains("lava") || lower.contains("volcanic")) return 0.04f;
                 return 0.015f;
             }, null);
+    }
+
+    // ---------------------------------------------------------------- Diamond Rain (9 Dec 2026)
+    // Scattered like Ember Fall: once per save, so it also appears in existing saves on the next load.
+    public static final String DIAMOND_RAIN_FLAG = "$rp_diamond_rain_generated";
+
+    /** Diamond Rain: ice giants. */
+    private void generateDiamondRain() {
+        scatterCondition(Phenomena.DIAMOND_RAIN, "Diamond Rain", DIAMOND_RAIN_FLAG, 0xD1A3A1L, true,
+            // 11 Dec, author: never on the same ice giant as a Cold Sky Observatory
+            (system, planet, market, type, lower) -> isIceGiant(planet) && !market.hasCondition("cold_sky_observatory")
+                ? 0.20f : 0f, null);
     }
 
     private void generateClosedLoopHydroponics() {

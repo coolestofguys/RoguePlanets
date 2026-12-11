@@ -1495,7 +1495,8 @@ public class RwScenes {
             .choice("Take her with you, away from all of them.", "e_release")
                 .visibleIf(() -> !stoodAside())   // hidden, not greyed out, if the player stood aside at the siege
             .choice("Hold the cable yourself, and let them speak to you.", "e_listen")
-            .choice("Tear out the cores. End it.", "e_sever")
+            // 11 Dec, author: reads like a mercy killing; the twist is that it literally ends her pain
+            .choice("Destroy the machine. End her suffering.", "e_sever")
                 .visibleIf(() -> !stoodAside())
             .choice("\"I need more time.\"", null).gray();
 
@@ -1652,8 +1653,8 @@ public class RwScenes {
             .say("On the underside of the ruined machine, under the wire, there is a plate. Company stencil, small and "
                 + "neat. It even has a name.")
             .colored("BRIDLE COMPLIANCE CRADLE. Operator pain is relayed to the battlegroup as its compliance signal. "
-                + "Battlegroup obedience lowers the relay. Nothing else does. If the relay is cut, the implant holds its "
-                + "last setting. Do not medicate the operator.", RwStory.DIRECTIVE_COLOR)
+                + "Battlegroup obedience lowers the relay. Nothing else does. If the cable is cut, the implant holds its "
+                + "last setting. Unseating the cradle returns it to zero. Do not medicate the operator.", RwStory.DIRECTIVE_COLOR)
             .choice("Next", "e_sever_plate2").quiet();
         d.node("e_sever_plate2")
             .say("You read it twice before you understand it. It was never her nerves. Every hour of it was put there on "

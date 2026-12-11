@@ -30,11 +30,10 @@ public class WatchedCondition extends BaseMarketConditionPlugin {
 
     @Override
     public void createTooltip(TooltipMakerAPI tooltip, boolean expanded) {
-        tooltip.addTitle("Watched");
-        tooltip.addPara(
-            "This world circles its star against the flow of every other body in the system, and no survey has ever explained why. Settlers report the same dream, and the same feeling when they wake: that something stood very near, and stopped when they opened their eyes.",
-            10f);
-        tooltip.addPara("Hazard rating: %s", 10f, Misc.getNegativeHighlightColor(), "+25%");
+        SynergyTooltip.title(tooltip, "Watched", market);
+        SynergyTooltip.description(tooltip, market,
+            "$Planet circles its star against the flow of every other body in the system, and no survey has ever explained why. Settlers report the same dream, and the same feeling when they wake: that something stood very near, and stopped when they opened their eyes.");
+        SynergyTooltip.effect(tooltip, "%s hazard rating", SynergyTooltip.pct(HAZARD_BONUS));
     }
 
     @Override

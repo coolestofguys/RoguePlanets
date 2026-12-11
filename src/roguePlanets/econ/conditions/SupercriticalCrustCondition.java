@@ -15,7 +15,6 @@ import com.fs.starfarer.api.impl.campaign.ids.Commodities;
 import com.fs.starfarer.api.impl.campaign.ids.Industries;
 import com.fs.starfarer.api.impl.campaign.ids.Stats;
 import com.fs.starfarer.api.impl.campaign.ids.Submarkets;
-import com.fs.starfarer.api.ui.Alignment;
 import com.fs.starfarer.api.ui.TooltipMakerAPI;
 import com.fs.starfarer.api.util.Misc;
 
@@ -141,29 +140,21 @@ public class SupercriticalCrustCondition extends BaseMarketConditionPlugin imple
     }
 
     private void createTooltipBody(TooltipMakerAPI tooltip, boolean expanded) {
-        if (!Global.CODEX_TOOLTIP_MODE) tooltip.addTitle("Supercritical Crust");
-        tooltip.addPara(
-            "The upper crust is trapped in a supercritical state, a sea of pressurized fluid held under a skin of fractured rock. "
-            + "Plates shift without warning and the ground breaks open in crustquakes that throw deep ore, rare ore and crystalline luxuries to the surface. "
-            + "Colonists collect what the quakes bring up, but nothing built here stays whole for long, and fortification is almost impossible.",
-            10f);
+        SynergyTooltip.title(tooltip, "Supercritical Crust", market);
+        SynergyTooltip.description(tooltip, market,
+            "The upper crust of $planet sits on a layer of pressurized fluid, held in by a thin skin of fractured rock. Quakes break the ground open without warning and throw ore and crystals to the surface. Colonists collect what comes up, but nothing built here stays whole for long.");
 
-        tooltip.addPara("+50%% hazard rating.", 10f, Misc.getNegativeHighlightColor(), "+50%");
-        tooltip.addPara("Ground defense strength multiplied by %s.", 5f, Misc.getNegativeHighlightColor(), "0.5x");
-
-        tooltip.addSectionHeading("Crustquakes", Alignment.MID, 10f);
-        tooltip.addPara("Each month on a colony you own, one random working structure is %s for %s days. "
-            + "Structures that cannot be disrupted are never chosen.", 10f, Misc.getNegativeHighlightColor(),
-            "disrupted", "" + (int) DISRUPTION_DAYS);
-        tooltip.addPara("The same quake delivers ore, rare ore and luxury goods to local storage. The base amount per colony size is %s, %s and %s, "
-            + "and each quake brings up anywhere from %s to %s of that.", 5f,
-            Misc.getPositiveHighlightColor(), (int) ORE_PER_SIZE + " ore", (int) RARE_ORE_PER_SIZE + " rare ore",
-            (int) LUXURY_PER_SIZE + " luxury goods", "0%", "200%");
-
-        if (market != null && market.getSize() > 0) {
+        SynergyTooltip.effect(tooltip, "%s hazard rating", SynergyTooltip.pct(HAZARD_PENALTY));
+        SynergyTooltip.effect(tooltip, "%s ground defense strength", SynergyTooltip.mult(DEFENSE_MULT));
+        SynergyTooltip.effect(tooltip, "Each month on a colony you own, a crustquake %s one random functional structure for %s days. Structures that can't be disrupted are never chosen.",
+            "disrupts", "" + (int) DISRUPTION_DAYS);
+        SynergyTooltip.effect(tooltip, "Each quake delivers %s, %s and %s per colony size to local storage, times anywhere from %s to %s.",
+            (int) ORE_PER_SIZE + " ore", (int) RARE_ORE_PER_SIZE + " transplutonic ore", (int) LUXURY_PER_SIZE + " luxury goods",
+            "nothing", "double");
+        if (SynergyTooltip.isColonized(market)) {
             int sz = market.getSize();
-            tooltip.addPara("At this colony size a quake yields up to %s ore, %s rare ore and %s luxury goods.", 8f,
-                Misc.getHighlightColor(), "" + (int) (sz * ORE_PER_SIZE * YIELD_MAX), "" + (int) (sz * RARE_ORE_PER_SIZE * YIELD_MAX),
+            SynergyTooltip.effect(tooltip, "At this colony size, a quake yields up to %s ore, %s transplutonic ore and %s luxury goods.",
+                "" + (int) (sz * ORE_PER_SIZE * YIELD_MAX), "" + (int) (sz * RARE_ORE_PER_SIZE * YIELD_MAX),
                 "" + (int) (sz * LUXURY_PER_SIZE * YIELD_MAX));
         }
     }

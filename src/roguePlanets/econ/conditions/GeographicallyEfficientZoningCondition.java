@@ -8,7 +8,6 @@ import java.util.List;
 import com.fs.starfarer.api.campaign.econ.Industry;
 import com.fs.starfarer.api.impl.campaign.econ.BaseMarketConditionPlugin;
 import com.fs.starfarer.api.impl.campaign.ids.Industries;
-import com.fs.starfarer.api.ui.Alignment;
 import com.fs.starfarer.api.ui.TooltipMakerAPI;
 import com.fs.starfarer.api.util.Misc;
 
@@ -66,19 +65,10 @@ public class GeographicallyEfficientZoningCondition extends BaseMarketConditionP
     }
 
     private void createTooltipBody(TooltipMakerAPI tooltip, boolean expanded) {
-        if (!Global.CODEX_TOOLTIP_MODE) tooltip.addTitle("Geographically Efficient Zoning");
-        tooltip.addPara(
-            "Vast stretches of uninterrupted, uniform bedrock plains and natural basalt shelf plateaus provide exceptionally stable foundational strata across this world. Devoid of fractured seismic fault lines, subterranean sink voids, or disruptive magnetic ground currents, civil engineering crews and autonomous fabrication complexes can grade terrain, sink structural pylons, and assemble massive colonial complexes with unparalleled logistical efficiency.",
-            10f
-        );
-
-        tooltip.addSectionHeading("Colonial Engineering Advantages", Alignment.MID, 10f);
-
-        tooltip.addPara("Structure and industry construction speed: %s", 10f,
-            Misc.getPositiveHighlightColor(),
-            "+100% (Builds and upgrades in half the standard time)"
-        );
-
+        SynergyTooltip.title(tooltip, "Geographically Efficient Zoning", market);
+        SynergyTooltip.description(tooltip, market,
+            "$Planet is covered in broad, flat plains of solid bedrock, with few fault lines or sinkholes. Construction crews can build here quickly and with little trouble.");
+        SynergyTooltip.effect(tooltip, "%s construction speed for industries and structures (builds and upgrades take half the time)", "+100%");
     }
 
     @Override

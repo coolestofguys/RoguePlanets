@@ -211,37 +211,27 @@ public class ColdSkyObservatoryCondition extends BaseMarketConditionPlugin imple
     }
 
     private void createTooltipBody(TooltipMakerAPI tooltip, boolean expanded) {
-        if (!Global.CODEX_TOOLTIP_MODE) tooltip.addTitle("Cold Sky Observatory");
-        tooltip.addPara(
-            "Most ice giants are only cold. This one is different: its magnetic field is unusually quiet, its bulk casts a deep, steady shadow, "
-            + "and the cold at that distance keeps infrared instruments almost perfectly still. A Waystation to relay the data and an Orbital Station to carry the optics, built together in orbit here, "
-            + "would make a platform with a view of the whole sector that no other ice giant could give.",
-            10f);
+        SynergyTooltip.title(tooltip, "Cold Sky Observatory", market);
+        SynergyTooltip.description(tooltip, market,
+            "Most ice giants are only cold. $Planet is quiet as well: its magnetic field is weak, its shadow is deep and steady, and the cold keeps infrared instruments almost perfectly still. A Waystation and an Orbital Station built together here would make an observatory with a view of the whole sector.");
 
-        SynergyTooltip.heading(tooltip, "Sector Survey");
-
-        if (colonized()) {
-            boolean way = hasWaystation();
-            boolean stn = hasStation();
-            boolean on = way && stn;
-            if (on) {
-                int n = surveysPerMonth();
-                tooltip.addPara("Survey: %s", 5f, Misc.getPositiveHighlightColor(), n + " random unsurveyed planet" + (n > 1 ? "s" : "") + " each month");
-                tooltip.addPara("Survey data for each planet is delivered to local storage, with a separate report in the intel log for 30 days.", 3f);
-            } else {
-                tooltip.addPara("Synergy: %s", 5f, Misc.getNegativeHighlightColor(), "INACTIVE");
-            }
-            SynergyTooltip.prerequisiteHeader(tooltip);
-            SynergyTooltip.prerequisite(tooltip, "Waystation", way);
-            SynergyTooltip.prerequisite(tooltip, "Orbital Station, Battle Station or Star Fortress", stn);
-            SynergyTooltip.note(tooltip,
-                "While both are working, the observatory fully surveys random planets anywhere in the sector at the end of each month, as long as any are left unsurveyed: "
-                + "one with an Orbital Station, two with a Battle Station, three with a Star Fortress. "
-                + "Together the two stations act as the observatory platform.");
+        boolean col = colonized();
+        boolean way = col && hasWaystation();
+        boolean stn = col && hasStation();
+        boolean on = way && stn;
+        SynergyTooltip.section(tooltip, "Sector Survey");
+        SynergyTooltip.status(tooltip, "Observatory", on);
+        if (on) {
+            int n = surveysPerMonth();
+            SynergyTooltip.effect(tooltip, "%s random unsurveyed planet" + (n > 1 ? "s" : "") + " in the sector fully surveyed each month",
+                "" + n);
         } else {
-            SynergyTooltip.uncolonized(tooltip, "Potential",
-                "With a Waystation and an Orbital Station, Battle Station or Star Fortress both working, a colony here fully surveys random unsurveyed planets anywhere in the sector every month: one with an Orbital Station, two with a Battle Station, three with a Star Fortress.");
+            SynergyTooltip.effect(tooltip, "%s to %s random unsurveyed planets in the sector fully surveyed each month",
+                "1", "3");
         }
+        SynergyTooltip.effect(tooltip, "%s with an Orbital Station, %s with a Battle Station, %s with a Star Fortress. The survey data goes to local storage, with a report in the intel log for %s days, for as long as any planets are left unsurveyed.",
+            "One", "two", "three", "30");
+        SynergyTooltip.prerequisites(tooltip, "Waystation", way, "Orbital Station, Battle Station or Star Fortress", stn);
     }
 
     @Override

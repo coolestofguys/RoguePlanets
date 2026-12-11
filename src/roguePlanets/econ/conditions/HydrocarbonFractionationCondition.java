@@ -7,7 +7,6 @@ import com.fs.starfarer.api.campaign.econ.MutableCommodityQuantity;
 import com.fs.starfarer.api.impl.campaign.econ.BaseMarketConditionPlugin;
 import com.fs.starfarer.api.impl.campaign.ids.Commodities;
 import com.fs.starfarer.api.impl.campaign.ids.Industries;
-import com.fs.starfarer.api.ui.Alignment;
 import com.fs.starfarer.api.ui.TooltipMakerAPI;
 import com.fs.starfarer.api.util.IntervalUtil;
 import com.fs.starfarer.api.util.Misc;
@@ -130,41 +129,13 @@ public class HydrocarbonFractionationCondition extends BaseMarketConditionPlugin
     }
 
     private void createTooltipBody(TooltipMakerAPI tooltip, boolean expanded) {
-        if (!Global.CODEX_TOOLTIP_MODE) tooltip.addTitle("Hydrocarbon Fractionation");
-        tooltip.addPara(
-            "The upper cloud strata of this hydrocarbon giant are rich in pre-sorted methane, ethane, and complex organic monomers. Automated catalytic cracking and fractionation aerostats harvest an inexhaustible stream of biopolymers and industrial feedstocks directly from the atmospheric soup, dynamically converting all volatile extraction into massive industrial-grade organics output.",
-            10f
-        );
+        SynergyTooltip.title(tooltip, "Hydrocarbon Fractionation", market);
+        SynergyTooltip.description(tooltip, market,
+            "The upper atmosphere of $planet is rich in methane, ethane and heavier organic compounds, already sorted into layers by temperature. Skimmers can draw off the organics directly, and the feedstock keeps local industry well supplied.");
 
-        tooltip.addSectionHeading("Industrial & Atmospheric Adjustments", Alignment.MID, 10f);
-
-        tooltip.addPara("Hazard rating: %s", 10f,
-            Misc.getPositiveHighlightColor(),
-            "-50%"
-        );
-
-        tooltip.addPara("Dynamic fractionation: %s", 5f,
-            Misc.getHighlightColor(),
-            "Converts 100% of Mining Volatiles output directly into Organics"
-        );
-
-        tooltip.addPara("Light Industry production: %s", 5f,
-            Misc.getPositiveHighlightColor(),
-            "+" + (int) LIGHT_INDUSTRY_BONUS
-        );
-
-        Industry lightInd = market != null ? market.getIndustry(Industries.LIGHTINDUSTRY) : null;
-        if (lightInd != null && lightInd.isFunctional()) {
-            tooltip.addPara("Light Industry status: %s", 5f,
-                Misc.getPositiveHighlightColor(),
-                "Active (boosting Light Industry output by +2)"
-            );
-        } else {
-            tooltip.addPara("Light Industry status: %s", 5f,
-                Misc.getGrayColor(),
-                "Requires functional Light Industry"
-            );
-        }
+        SynergyTooltip.effect(tooltip, "%s hazard rating", SynergyTooltip.pct(HAZARD_REDUCTION));
+        SynergyTooltip.effect(tooltip, "%s of volatiles production converted into organics (Mining)", "100%");
+        SynergyTooltip.effect(tooltip, "%s production for everything Light Industry makes (Light Industry)", "+" + (int) LIGHT_INDUSTRY_BONUS);
     }
 
     @Override
