@@ -1,5 +1,18 @@
 # Changelog
 
+## 1.2.2
+
+Made for Starsector 0.98.5a-RC9.
+
+### Fixed
+- A crash when entering a system with a certain beacon in it, after loading a save.
+
+### Changed
+- One story ending's ship reward was far too generous. It's now a smaller ship, and in Survival Mode it arrives badly damaged.
+
+### Updating from 1.2.x or 1.0.x
+Save-compatible: delete the old `RoguePlanets` folder from your mods folder, then put the new one in its place. A save that crashed near the beacon loads and plays normally after updating.
+
 ## 1.2.1
 
 Made for Starsector 0.98.5a-RC9.

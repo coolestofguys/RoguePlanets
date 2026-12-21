@@ -30,6 +30,8 @@ public class PrimacyMarkerPlugin extends WarningBeaconEntityPlugin {
     private transient float stageCheck = -1f;
     private transient boolean calling;
     private transient SpriteAPI glowSprite;
+    /** False after every save load: see render(). */
+    private transient boolean beaconReady;
 
     @Override
     public void advance(float amount) {
@@ -53,6 +55,14 @@ public class PrimacyMarkerPlugin extends WarningBeaconEntityPlugin {
 
     @Override
     public void render(CampaignEngineLayers layer, ViewportAPI viewport) {
+        // Player crash report, 21 Dec: the vanilla beacon makes its sprites in init() and in readResolve(), but its
+        // readResolve() is package-private, so the game never calls it for this subclass when a save is loaded. The
+        // sprites were then missing and the beacon's own render() crashed. Re-running init() once after each load
+        // makes them again (it only sets the entity, the detection range and the sprites).
+        if (!beaconReady) {
+            beaconReady = true;
+            if (entity != null) super.init(entity, null);
+        }
         if (calling && entity != null && entity.getContainingLocation() == Global.getSector().getPlayerFleet().getContainingLocation()) {
             float alphaMult = viewport.getAlphaMult() * entity.getSensorFaderBrightness() * entity.getSensorContactFaderBrightness();
             if (alphaMult > 0f) renderSignal(alphaMult);

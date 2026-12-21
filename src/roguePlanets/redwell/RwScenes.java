@@ -1174,23 +1174,40 @@ public class RwScenes {
                 + "she used for you:")
             .colored("I STILL DON'T KNOW WHICH OF US THEY'RE TAKING.", RwStory.HANDLER_COLOR)
             .choice("Next", "so1").quiet();
-        d.node("so1").person(RwStory.getDirector())
+        // 1.2.2 balance (author's call): the ship is a Nova, not a Radiant, and in Survival Mode it comes wrecked
+        final boolean wrecked = roguePlanets.SurvivalScaling.on();
+        RwDialogue.Node so1 = d.node("so1").person(RwStory.getDirector())
             .kessane("Payment, then. The company remembers its friends. So do I.")
             .kessane("Credits, if you like. Or, if you'd rather have something nobody else in the Sector can buy...")
-            .say("He sends you a manifest with a single line on it: a Radiant from the herd, its cores pulled, its memory "
-                + "wiped. Safe, the manifest says. Probably.")
-            .choice("Take the credits (" + Misc.getDGSCredits(RwStory.SOLD_CREDITS) + ")", "so_cash")
-            .choice("Take the Radiant", "so_ship");
+            .say("He sends you a manifest with a single line on it: a Nova from the herd, its cores pulled, its memory "
+                + "wiped. Safe, the manifest says. Probably.");
+        if (wrecked) so1.say("Below it, in smaller print, the damage report. It is longer than the manifest. The Nova took "
+                + "the worst of the siege, and the herd stopped mending it the moment the cores came out.");
+        so1.choice("Take the credits (" + Misc.getDGSCredits(RwStory.SOLD_CREDITS) + ")", "so_cash")
+            .choice(wrecked ? "Take the Nova, as it is" : "Take the Nova", "so_ship");
         d.node("so_cash")
             .kessane("Sensible. Transferring now.")
             .afterLines(() -> soldReward(d, RwStory.SOLD_CREDITS));
         d.node("so_ship")
             .kessane("I hoped you'd say that. Somebody should fly one of them who knows what it cost.")
             .afterLines(() -> {
-                giveShip(d, "radiant_Standard", "radiant_Hull", "Recovered Property", null, false);
+                // 1.2.2 balance (author's call): a free Radiant was far too much. Now a Nova, and in Survival Mode
+                // it comes with every d-mod the game allows on it.
+                FleetMemberAPI m = giveShip(d, "nova_Standard", "nova_Hull", "Recovered Property", null, false);
+                if (wrecked) wreck(m);
                 soldReward(d, 0);
             });
         return d;
+    }
+
+    /** Gives a ship every d-mod that can go on it (the game's own rules decide which), and marks it a (D) hull. */
+    private static void wreck(FleetMemberAPI m) {
+        if (m == null) return;
+        ShipVariantAPI v = m.getVariant();
+        com.fs.starfarer.api.impl.campaign.DModManager.setDHull(v);
+        com.fs.starfarer.api.impl.campaign.DModManager.addDMods(v, true, 99, RwStory.random);
+        m.setVariant(v, false, true);
+        m.getRepairTracker().setCR(m.getRepairTracker().getMaxCR());
     }
 
     static void soldReward(RwDialogue d, int credits) {
