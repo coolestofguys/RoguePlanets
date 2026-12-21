@@ -4,6 +4,9 @@
 
 Made for Starsector 0.98.5a-RC9.
 
+### Added
+- Support for TASC (Terraforming & Station Construction): most of this mod's world types can now be terraformed, and the rest are recognised properly. Without TASC, nothing changes.
+
 ### Fixed
 - A crash when entering a system with a certain beacon in it, after loading a save.
 

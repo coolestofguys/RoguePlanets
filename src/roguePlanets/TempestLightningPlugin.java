@@ -42,6 +42,7 @@ public class TempestLightningPlugin extends BaseCustomEntityPlugin {
     private transient Random random;
     private transient float sheetTimer, boltTimer;
     private transient SpriteAPI glow;
+    private transient boolean expiring;
 
     private PlanetAPI getPlanet() {
         SectorEntityToken focus = entity == null ? null : entity.getOrbitFocus();
@@ -140,6 +141,15 @@ public class TempestLightningPlugin extends BaseCustomEntityPlugin {
         }
         PlanetAPI planet = getPlanet();
         if (planet == null) return;
+        if (!"tempest_world".equals(planet.getTypeId())) {
+            // the world was changed into something else (TASC terraforming, say): the storms are gone
+            if (flashes != null) flashes.clear();
+            if (!expiring) {
+                expiring = true;
+                Misc.fadeAndExpire(entity, 0.1f);
+            }
+            return;
+        }
         ensure();
 
         sheetTimer -= amount;

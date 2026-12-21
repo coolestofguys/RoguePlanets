@@ -230,6 +230,10 @@ public class RoguePlanetsModPlugin extends BaseModPlugin {
             Global.getSector().addTransientScript(graveyard);
             Global.getSector().addTransientListener(graveyard);
         }
+        // If another mod (TASC terraforming, say) changes one of our worlds into another type, drop our old description
+        if (Global.getSector() != null && !Global.getSector().hasScript(PlanetTypeWatcher.class)) {
+            Global.getSector().addTransientScript(new PlanetTypeWatcher());
+        }
         if (Global.getSector() != null && !Global.getSector().hasScript(EmberFallScript.class)) {
             Global.getSector().addTransientScript(new EmberFallScript());
         }
