@@ -640,7 +640,7 @@ public class GlitchJobs {
         @Override public void advance(float amount) { }
         @Override public void backFromEngagement(com.fs.starfarer.api.combat.EngagementResultAPI battleResult) { }
         @Override public Object getContext() { return null; }
-        @Override public java.util.Map<String, MemoryAPI> getMemoryMap() { return new java.util.HashMap<String, MemoryAPI>(); }
+        @Override public java.util.Map<String, MemoryAPI> getMemoryMap() { return roguePlanets.DialogMemory.create(); }
     }
 
     /** Takes the Target Location off the map once no Violet Dwarf job is waiting for it (never while a dialog is open). */

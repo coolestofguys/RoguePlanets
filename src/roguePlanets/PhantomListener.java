@@ -115,6 +115,6 @@ public class PhantomListener extends BaseCampaignEventListener {
         @Override public void advance(float amount) {}
         @Override public void backFromEngagement(EngagementResultAPI battleResult) {}
         @Override public Object getContext() { return null; }
-        @Override public Map<String, MemoryAPI> getMemoryMap() { return null; }
+        @Override public Map<String, MemoryAPI> getMemoryMap() { return roguePlanets.DialogMemory.create(); }
     }
 }

@@ -252,5 +252,5 @@ public class FirstDialogue implements InteractionDialogPlugin {
     @Override public void optionMousedOver(String optionText, Object optionData) { }
     @Override public void backFromEngagement(EngagementResultAPI battleResult) { }
     @Override public Object getContext() { return null; }
-    @Override public Map<String, MemoryAPI> getMemoryMap() { return new HashMap<String, MemoryAPI>(); }
+    @Override public Map<String, MemoryAPI> getMemoryMap() { return roguePlanets.DialogMemory.create(); }
 }

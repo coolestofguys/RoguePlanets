@@ -247,7 +247,7 @@ public class Strangeness {
         @Override public void advance(float amount) { }
         @Override public void backFromEngagement(EngagementResultAPI r) { }
         @Override public Object getContext() { return null; }
-        @Override public Map<String, MemoryAPI> getMemoryMap() { return new HashMap<String, MemoryAPI>(); }
+        @Override public Map<String, MemoryAPI> getMemoryMap() { return roguePlanets.DialogMemory.create(); }
     }
 
     private static boolean showPopup(Popup p) {
@@ -367,7 +367,7 @@ public class Strangeness {
             @Override public void advance(float amount) { }
             @Override public void backFromEngagement(EngagementResultAPI r) { }
             @Override public Object getContext() { return null; }
-            @Override public Map<String, MemoryAPI> getMemoryMap() { return new HashMap<String, MemoryAPI>(); }
+            @Override public Map<String, MemoryAPI> getMemoryMap() { return roguePlanets.DialogMemory.create(); }
         };
         return Global.getSector().getCampaignUI().showInteractionDialog(host, AfterlightStory.dialogTarget());
     }

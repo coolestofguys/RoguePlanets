@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.2.3
+
+Made for Starsector 0.98.5a-RC9.
+
+### Fixed
+- A crash with Exotica Technologies (and possibly other mods that react to every dialog window) when one of this mod's story conversations opened, such as the Pathfinder Envoy's hail.
+
+### Updating from 1.2.x or 1.0.x
+Save-compatible: delete the old `RoguePlanets` folder from your mods folder, then put the new one in its place. A save that crashed this way loads and plays normally after updating.
+
 ## 1.2.2
 
 Made for Starsector 0.98.5a-RC9.
